@@ -480,6 +480,7 @@
     'settings.cycle_day_label': 'يوم بداية الدورة (1-28)',
     'settings.save_btn': 'حفظ الإعدادات',
     'settings.saved_toast': 'تم حفظ الإعدادات',
+    'settings.cycle_clamped': 'دورة الصرف تبدأ من يوم {day} فقط: اخترت {asked}، وأبعد يوم موجود في كل الشهور هو 28.',
     'settings.theme_changed': 'الوضع: {theme}',
     'settings.language_changed': 'تم تغيير اللغة',
 

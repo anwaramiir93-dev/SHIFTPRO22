@@ -183,55 +183,91 @@
     if (sheetEl) sheetEl.classList.remove('show');
   }
 
-  function saveSettings() {
-    let cycleDay =
-      Number($('#inpCycleDay').value) || 26;
+  /* حقل رقمي: الفراغ يعني «اترك القيمة المحفوظة»، لا صفر.
+     الحفظ من شاشة لم تُملأ كان يكتب صفرًا فوق راتب حقيقي. */
+  function numKeep(sel, stored, fallback) {
+    const el = $(sel);
+    const raw = el ? String(el.value).trim() : '';
+    const kept = Number(stored);
+    const base =
+      Number.isFinite(kept) && kept !== 0 ? kept : (Number(fallback) || 0);
+    if (raw === '') return base;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : base;
+  }
 
-    if (cycleDay < 1) cycleDay = 1;
-    if (cycleDay > 28) cycleDay = 28;
+  /* حقل نصي: الحقل الغائب يحتفظ بالمحفوظ بدل أن يمسحه */
+  function strKeep(sel, stored) {
+    const el = $(sel);
+    if (!el) return String(stored || '');
+    return String(el.value).trim();
+  }
+
+  function saveSettings() {
+    const prevSettings = storage.getSettings();
+
+    const askedCycle =
+      Number($('#inpCycleDay') ? $('#inpCycleDay').value : '');
+
+    let cycleDay =
+      Number.isFinite(askedCycle) && askedCycle > 0
+        ? askedCycle
+        : (Number(prevSettings.cycleDay) || 26);
+
+    let cycleWasClamped = false;
+
+    if (cycleDay < 1) {
+      cycleDay = 1;
+      cycleWasClamped = true;
+    }
+
+    if (cycleDay > 28) {
+      cycleDay = 28;
+      cycleWasClamped = true;
+    }
 
     const s = {
       name:
-        $('#inpName').value.trim(),
+        strKeep('#inpName', prevSettings.name),
 
       job:
-        $('#inpJob').value.trim(),
+        strKeep('#inpJob', prevSettings.job),
 
       employeeId:
-        $('#inpEmployeeId').value.trim(),
+        strKeep('#inpEmployeeId', prevSettings.employeeId),
 
       company:
-        $('#inpCompany').value.trim(),
+        strKeep('#inpCompany', prevSettings.company),
 
       salaryMethod:
         $('#inpSalaryMethod').value,
 
       salary:
-        Number($('#inpSalary').value) || 0,
+        numKeep('#inpSalary', prevSettings.salary, 0),
 
       monthlyHours:
-        Number($('#inpMonthlyHours').value) || 208,
+        numKeep('#inpMonthlyHours', prevSettings.monthlyHours, 208),
 
       shiftHours:
-        Number($('#inpShiftHours').value) || 12,
+        numKeep('#inpShiftHours', prevSettings.shiftHours, 12),
 
       hourlyRate:
-        Number($('#inpHourlyRate').value) || 0,
+        numKeep('#inpHourlyRate', prevSettings.hourlyRate, 0),
 
       overtimeEnabled:
         $('#inpOvertimeEnabled').checked,
 
       overtimeRate:
-        Number($('#inpOvertimeRate').value) || 1.5,
+        numKeep('#inpOvertimeRate', prevSettings.overtimeRate, 1.5),
 
       overtimeAfterHours:
-        Number($('#inpOvertimeAfterHours').value) || 0,
+        numKeep('#inpOvertimeAfterHours', prevSettings.overtimeAfterHours, 0),
 
       holidayRate:
-        Number($('#inpHolidayRate') ? $('#inpHolidayRate').value : 0) || 2.5,
+        numKeep('#inpHolidayRate', prevSettings.holidayRate, 2.5),
 
       payMode:
-        ($('#inpPayMode') ? $('#inpPayMode').value : 'hours'),
+        ($('#inpPayMode') ? $('#inpPayMode').value : (prevSettings.payMode || 'hours')),
 
       deductAbsence:
         $('#inpDeductAbsence').checked,
@@ -240,7 +276,7 @@
         $('#inpDeductLate').checked,
 
       lateGraceMinutes:
-        Number($('#inpLateGrace').value) || 0,
+        numKeep('#inpLateGrace', prevSettings.lateGraceMinutes, 0),
 
       cycleDay,
 
@@ -263,6 +299,20 @@
     closeSalarySettingsSheet();
 
     toast(t('settings.saved_toast'), 'success');
+
+    /* دورة الصرف تُقصّ إلى 1-28: نقولها بدل أن نغيّر الرقم في صمت */
+    if (cycleWasClamped) {
+      const cyEl = $('#inpCycleDay');
+      if (cyEl) cyEl.value = cycleDay;
+
+      toast(
+        t('settings.cycle_clamped', {
+          day: cycleDay,
+          asked: Math.round(askedCycle)
+        }),
+        'warning'
+      );
+    }
 
     SPApp.onDataChange();
   }

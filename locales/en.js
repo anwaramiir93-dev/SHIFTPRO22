@@ -480,6 +480,7 @@
     'settings.cycle_day_label': 'Cycle start day (1-28)',
     'settings.save_btn': 'Save settings',
     'settings.saved_toast': 'Settings saved',
+    'settings.cycle_clamped': 'Pay cycle starts on day {day}: you chose {asked}, and the latest day that exists in every month is 28.',
     'settings.theme_changed': 'Theme: {theme}',
     'settings.language_changed': 'Language changed',
 
