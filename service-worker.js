@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.36-net1';
+const SW_VERSION = 'shiftpro-shell-v6.5.37-vendor1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -42,6 +42,11 @@ const APP_SHELL = [
   './js/attendance.js',
   './js/salary.js',
   './js/reports.js',
+  // مكتبات التصدير والرسوم — محلية حتى تعمل بدون إنترنت
+  './vendor/xlsx.full.min.js',
+  './vendor/jspdf.umd.min.js',
+  './vendor/html2canvas.min.js',
+  './vendor/chart.umd.min.js',
   './js/settings.js',
   './js/cloud-ui.js',
   './js/auth-gate.js',
