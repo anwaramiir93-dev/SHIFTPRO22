@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.29-build1';
+const SW_VERSION = 'shiftpro-shell-v6.5.30-fresh1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -85,7 +85,9 @@ self.addEventListener('install', (event) => {
       // Cache individually so one missing file doesn't break the whole install
       return Promise.allSettled(
         APP_SHELL.map((url) =>
-          cache.add(url).catch((err) => {
+          /* cache: 'reload' يتخطى كاش المتصفح، فتُخزَّن نسخة النشر الجديدة
+             لا نسخة قديمة عالقة من نفس الرابط */
+          cache.add(new Request(url, { cache: 'reload' })).catch((err) => {
             console.warn('[SW] Skip caching', url, err);
           })
         )
