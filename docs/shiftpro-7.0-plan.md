@@ -36,6 +36,7 @@ change.
 | 2.5 | إضافة مقارنة الرواتب بين الشهور. | 2 — الرواتب والحسابات | todo | |
 | 2.6 | إضافة تقرير سنوي شامل. | 2 — الرواتب والحسابات | todo | |
 | 2.7 | تحسين عرض تفاصيل الراتب وصافي المستحقات. | 2 — الرواتب والحسابات | todo | |
+| 2.8 | كشف المتأخرات: الفرق بين ما دُفع فعلًا وما تحسبه الإعدادات الحالية (إضافة بطلب من صاحب المشروع). | 2 — الرواتب والحسابات | done | v6.5.31-arrears2: a card on the salary screen recomputes every recorded period twice, once with the settings in force at the time (rolled back from the salary change log) and once with today's settings, and lists only the periods that differ, with a total. Verified against the audited periods: raising the holiday multiplier from 2.5 to 3.0 listed exactly the seven periods that worked official holidays, 24/36/12/60/24/12/12 hours, 2,596.15 in total. |
 
 ## Phase 3 — التقارير والتصدير
 
