@@ -15,7 +15,7 @@ change.
 | # | Item (his wording) | Phase | Status | Notes |
 | --- | --- | --- | --- | --- |
 | 1.1 | مراجعة جميع وظائف التطبيق واكتشاف الأخطاء وإصلاحها. | 1 — إصلاحات ومراجعة النظام | doing | audit runs 1-4 cover this; run 1 done (periods 1-3), run 2 in progress |
-| 1.2 | مراجعة جميع معادلات حساب الرواتب وساعات العمل والإضافي والخصومات. | 1 — إصلاحات ومراجعة النظام | doing | run 1 reconciled every salary line; the maths is now user settings |
+| 1.2 | مراجعة جميع معادلات حساب الرواتب وساعات العمل والإضافي والخصومات. | 1 — إصلاحات ومراجعة النظام | done | run 1 reconciled every line of three periods; the maths is now four user settings (طريقة الحساب، الساعات الشهرية، معامل العيد، معامل الإضافي) with today's values as defaults. Found and fixed: the DST change made the day loop skip the 25th, the last day of the period. |
 | 1.3 | التأكد من صحة حساب الورديات الليلية والعابرة لمنتصف الليل. | 1 — إصلاحات ومراجعة النظام | doing | night shift 19:00->07:00 across the April DST change computed 11 h, correct |
 | 1.4 | مراجعة دورة الراتب من يوم 26 إلى يوم 25. | 1 — إصلاحات ومراجعة النظام | doing | period 26->25 verified; DST dropped the 25th and is fixed |
 | 1.5 | منع تعديل بيانات الرواتب الخاصة بالشهور المغلقة أو المدفوعة. | 1 — إصلاحات ومراجعة النظام | blocked | not built yet |
@@ -84,7 +84,7 @@ change.
 
 | # | Item (his wording) | Phase | Status | Notes |
 | --- | --- | --- | --- | --- |
-| 7.1 | حذف المساعد الذكي بالكامل من التطبيق. | 7 — التنظيف وتجهيز النشر | todo | |
+| 7.1 | حذف المساعد الذكي بالكامل من التطبيق. | 7 — التنظيف وتجهيز النشر | done | already gone before the audit: Mero assistant and its local voice component were removed in 630619c and 84c91cd. Only a service-worker query string still says no-assistant. The labour-law advisor (مستشارك العمالي) is a separate feature and stays. |
 | 7.2 | حذف الملفات والأكواد غير المستخدمة. | 7 — التنظيف وتجهيز النشر | todo | |
 | 7.3 | توحيد أرقام الإصدارات في جميع الملفات. | 7 — التنظيف وتجهيز النشر | todo | |
 | 7.4 | مراجعة ملفات PWA وService Worker. | 7 — التنظيف وتجهيز النشر | todo | |
