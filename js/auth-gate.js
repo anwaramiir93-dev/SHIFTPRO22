@@ -76,8 +76,12 @@
   function visible(show) {
     const gate = $('#authGate');
     if (!gate) return;
+    const wasHidden = gate.hidden;
     gate.hidden = !show;
     global.document.documentElement.classList.toggle('auth-locked', !!show);
+    if (!show && wasHidden) {
+      try { global.dispatchEvent(new CustomEvent('shiftpro-auth-open')); } catch (e) {}
+    }
   }
 
   function refresh() {

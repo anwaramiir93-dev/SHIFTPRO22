@@ -130,6 +130,14 @@
   function showOnboarding() {
     if (hasOnboarded()) return;
     if (!global.SPUtils) return;
+    /* the sign-in page comes first: the tour waits until the app is open */
+    if (global.document && global.document.documentElement.classList.contains('auth-locked')) {
+      global.addEventListener('shiftpro-auth-open', function once() {
+        global.removeEventListener('shiftpro-auth-open', once);
+        showOnboarding();
+      });
+      return;
+    }
     const { el } = SPUtils;
     const steps = [
       { title: t('onboard.welcome_title'), body: t('onboard.welcome_body') },
