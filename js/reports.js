@@ -95,6 +95,7 @@
     renderStatsPanel(result, start, end);
     renderLateReport();
     renderMonthSalaryTable();
+    renderYearReport();
 
     // Print header
     $('#printPeriod').textContent =
@@ -112,6 +113,110 @@
     const nm = ((storage.getSettings() || {}).name || '').trim();
     if (nm && nm !== 'موظف') return nm;
     return t('dashboard.default_name');
+  }
+
+  // ---------- التقرير السنوي ----------
+  /* اثنتا عشرة دورة صرف متتالية (سنة كاملة) بكل ما دخل الراتب:
+     الحضور والغياب والساعات والإضافي والعطلات والمكافآت والخصومات. */
+  function renderYearReport() {
+    const box = $('#yearReportBody');
+    if (!box) return;
+    box.innerHTML = '';
+
+    let rows = [];
+    try {
+      rows = lastPeriods(12);
+    } catch (e) {
+      rows = [];
+    }
+
+    const withData = rows.filter((r) => r.net !== 0 || r.hours !== 0);
+
+    if (!withData.length) {
+      box.appendChild(el('p', { class: 'hint' }, [t('yearreport.none')]));
+      return;
+    }
+
+    const totals = {
+      days: 0, absent: 0, hours: 0, overtime: 0, holiday: 0,
+      bonus: 0, deduction: 0, net: 0
+    };
+
+    const wrap = el('div', { class: 'table-wrap' }, []);
+    const table = el('table', { class: 'tbl' }, []);
+    table.appendChild(el('thead', {}, [
+      el('tr', {}, [
+        el('th', {}, [t('yearreport.period')]),
+        el('th', {}, [t('yearreport.days')]),
+        el('th', {}, [t('yearreport.hours')]),
+        el('th', {}, [t('yearreport.overtime')]),
+        el('th', {}, [t('yearreport.holiday')]),
+        el('th', {}, [t('yearreport.extras')]),
+        el('th', {}, [t('yearreport.deductions')]),
+        el('th', {}, [t('yearreport.net')])
+      ])
+    ]));
+
+    const tbody = el('tbody', {}, []);
+
+    rows.forEach((r) => {
+      const p = SPCalendar.getPayPeriod(r.start);
+      const res = SPSalary.computeSalary(p.start, p.end);
+
+      const days = (res.counts.A || 0) + (res.counts.X || 0);
+      const absent = res.counts.B || 0;
+      const hours = Number(res.workedHours || res.totalHours) || 0;
+      const overtime = Number(res.overtimeHours) || 0;
+      const holiday = Number(res.officialHolidayHours) || 0;
+      const extras = (Number(res.bonus) || 0) + (Number(res.allowance) || 0);
+      const deduction =
+        (Number(res.deduction) || 0) + (Number(res.advance) || 0) +
+        (Number(res.absenceDeduction) || 0) + (Number(res.lateDeduction) || 0);
+      const net = Number(res.netSalary) || 0;
+
+      totals.days += days;
+      totals.absent += absent;
+      totals.hours += hours;
+      totals.overtime += overtime;
+      totals.holiday += holiday;
+      totals.bonus += extras;
+      totals.deduction += deduction;
+      totals.net += net;
+
+      const label =
+        r.start.getDate() + ' ' + monthName(r.start.getMonth()) + ' ' + r.start.getFullYear() +
+        ' — ' + r.end.getDate() + ' ' + monthName(r.end.getMonth()) + ' ' + r.end.getFullYear();
+
+      tbody.appendChild(el('tr', {}, [
+        el('td', {}, [label]),
+        el('td', {}, [String(days) + (absent ? ' / ' + absent : '')]),
+        el('td', {}, [fmtNum(hours, 1)]),
+        el('td', {}, [fmtNum(overtime, 1)]),
+        el('td', {}, [fmtNum(holiday, 1)]),
+        el('td', {}, [fmtCurrency(extras)]),
+        el('td', {}, [fmtCurrency(deduction)]),
+        el('td', {}, [fmtCurrency(net)])
+      ]));
+    });
+
+    table.appendChild(tbody);
+
+    table.appendChild(el('tfoot', {}, [
+      el('tr', {}, [
+        el('td', {}, [t('yearreport.total')]),
+        el('td', {}, [String(totals.days) + (totals.absent ? ' / ' + totals.absent : '')]),
+        el('td', {}, [fmtNum(totals.hours, 1)]),
+        el('td', {}, [fmtNum(totals.overtime, 1)]),
+        el('td', {}, [fmtNum(totals.holiday, 1)]),
+        el('td', {}, [fmtCurrency(totals.bonus)]),
+        el('td', {}, [fmtCurrency(totals.deduction)]),
+        el('td', {}, [fmtCurrency(totals.net)])
+      ])
+    ]));
+
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+    box.appendChild(el('p', { class: 'hint' }, [t('yearreport.hint')]));
   }
 
   // ---------- مقارنة الرواتب بين دورات الصرف ----------
