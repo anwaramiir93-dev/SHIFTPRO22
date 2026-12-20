@@ -2159,6 +2159,7 @@
     applyTheme,
     openSettingsSheet,
     closeSettingsSheet,
+    openShiftsSheet,
     openControlSheet,
     closeControlSheet,
     openNotificationsSheet,

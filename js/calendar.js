@@ -1171,6 +1171,17 @@
         applyShiftToSelected
       );
 
+    /* زر «تطبيق وردية» في شريط التقويم كان بدون أي مستمع:
+       يفتح شاشة إدارة الورديات (النمط المتكرر والتكرار الذكي) */
+    const patternBtn = $('#patternBtn');
+    if (patternBtn) {
+      patternBtn.addEventListener('click', () => {
+        if (global.SPSettings && global.SPSettings.openShiftsSheet) {
+          global.SPSettings.openShiftsSheet();
+        }
+      });
+    }
+
     $('#clearSelected')
       .addEventListener(
         'click',
