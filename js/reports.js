@@ -93,6 +93,7 @@
     renderAbsencePanel(result);
     renderSalaryPanel(result);
     renderStatsPanel(result, start, end);
+    renderLateReport();
 
     // Print header
     $('#printPeriod').textContent =
@@ -110,6 +111,97 @@
     const nm = ((storage.getSettings() || {}).name || '').trim();
     if (nm && nm !== 'موظف') return nm;
     return t('dashboard.default_name');
+  }
+
+  // ---------- Panel: التأخير والانصراف المبكر ----------
+  /* إجمالي دقائق التأخير والانصراف المبكر في كل دورة صرف مسجّلة،
+     مع إجمالي السنة. تُقرأ من نفس حساب الراتب فلا تختلف عنه. */
+  function lateReportRows() {
+    const rows = [];
+    const att = storage.getAttendance();
+    const dates = Object.keys(att).sort();
+
+    if (!dates.length || !global.SPCalendar) return rows;
+
+    const first = SPCalendar.getPayPeriod(new Date(dates[0] + 'T12:00:00'));
+    const today = new Date();
+    let d = new Date(first.start);
+    let guard = 0;
+
+    while (d <= today && guard < 60) {
+      const p = SPCalendar.getPayPeriod(d);
+      const r = SPSalary.computeSalary(p.start, p.end);
+
+      const late = Number(r.lateTotal) || 0;
+      const early = Number(r.earlyTotal) || 0;
+
+      if (late > 0 || early > 0) {
+        rows.push({
+          start: fmtDate(p.start),
+          end: fmtDate(p.end),
+          late,
+          early
+        });
+      }
+
+      d = new Date(p.end.getFullYear(), p.end.getMonth(), p.end.getDate() + 1);
+      guard++;
+    }
+
+    return rows;
+  }
+
+  function renderLateReport() {
+    const body = $('#lateReportBody');
+    if (!body) return;
+    body.innerHTML = '';
+
+    const rows = lateReportRows();
+
+    if (!rows.length) {
+      body.appendChild(el('p', { class: 'hint' }, [t('latereport.none')]));
+      return;
+    }
+
+    let lateTotal = 0;
+    let earlyTotal = 0;
+
+    const wrap = el('div', { class: 'table-wrap' }, []);
+    const table = el('table', { class: 'tbl' }, []);
+    const thead = el('thead', {}, []);
+    const htr = el('tr', {}, [
+      el('th', {}, [t('latereport.period')]),
+      el('th', {}, [t('latereport.late')]),
+      el('th', {}, [t('latereport.early')])
+    ]);
+    thead.appendChild(htr);
+    table.appendChild(thead);
+
+    const tbody = el('tbody', {}, []);
+    const hours = (mins) => fmtNum(mins / 60, 1) + ' ' + t('latereport.hours_short');
+
+    rows.forEach((r) => {
+      lateTotal += r.late;
+      earlyTotal += r.early;
+      tbody.appendChild(el('tr', {}, [
+        el('td', {}, [r.start + ' — ' + r.end]),
+        el('td', {}, [r.late ? hours(r.late) + ' (' + Math.round(r.late) + ')' : '—']),
+        el('td', {}, [r.early ? hours(r.early) + ' (' + Math.round(r.early) + ')' : '—'])
+      ]));
+    });
+    table.appendChild(tbody);
+
+    const tfoot = el('tfoot', {}, []);
+    tfoot.appendChild(el('tr', {}, [
+      el('td', {}, [t('latereport.total')]),
+      el('td', {}, [hours(lateTotal) + ' (' + Math.round(lateTotal) + ')']),
+      el('td', {}, [hours(earlyTotal) + ' (' + Math.round(earlyTotal) + ')'])
+    ]));
+    table.appendChild(tfoot);
+
+    wrap.appendChild(table);
+    body.appendChild(wrap);
+    body.appendChild(el('p', { class: 'hint' }, [t('latereport.hint')]));
   }
 
   // ---------- Panel: الغياب والإجازات ----------
