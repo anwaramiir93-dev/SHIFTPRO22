@@ -156,6 +156,12 @@
     try {
       if (state.mode === 'signup') {
         const res = await global.SPCloud.signUp(email, password, { importLocal: importLocal, fullName: fullName, phone: phone });
+        /* the name is written here as well as in the account metadata, so the
+           home screen greets the person even if the metadata round-trip is slow */
+        try {
+          const S = global.SPStorage;
+          if (S && fullName && !S.getSettings().name) S.saveSettings({ name: fullName });
+        } catch (e) {}
         if (res && res.needsEmailConfirm) {
           setError('');
           const foot = $('#authFoot');
