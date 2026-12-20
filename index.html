@@ -1034,7 +1034,7 @@
 <div class="sheet-overlay" id="cloudOverlay"></div>
 <div class="sheet" id="cloudSheet" role="dialog" aria-labelledby="cloudSheetTitle">
   <h3 id="cloudSheetTitle">الحساب والمزامنة</h3>
-  <p class="sub">سجّل دخولك عشان بياناتك تظهر على كل أجهزتك</p>
+  <p class="sub" id="cloudSheetSub">سجّل دخولك عشان بياناتك تظهر على كل أجهزتك</p>
 
   <div id="cloudSignedOut">
     <div class="cloud-tabs" role="tablist">
@@ -1042,14 +1042,14 @@
       <button type="button" class="cloud-tab" id="cloudTabSignUp" role="tab">حساب جديد</button>
     </div>
     <div class="field">
-      <label for="cloudEmail">البريد الإلكتروني</label>
+      <label for="cloudEmail" id="cloudEmailLabel">البريد الإلكتروني</label>
       <input type="email" id="cloudEmail" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr">
     </div>
     <div class="field">
-      <label for="cloudPassword">كلمة المرور</label>
+      <label for="cloudPassword" id="cloudPasswordLabel">كلمة المرور</label>
       <input type="password" id="cloudPassword" autocomplete="current-password" placeholder="••••••••" dir="ltr">
     </div>
-    <p class="cloud-hint">بياناتك بتتخزن على حسابك انت بس، ومحدش تاني يقدر يشوفها.</p>
+    <p class="cloud-hint" id="cloudHint">بياناتك بتتخزن على حسابك انت بس، ومحدش تاني يقدر يشوفها.</p>
     <button class="btn primary block sm" id="cloudSubmitBtn" type="button">تسجيل الدخول</button>
   </div>
 

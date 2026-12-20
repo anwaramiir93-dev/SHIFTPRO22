@@ -22,6 +22,30 @@
 
   const state = { mode: 'signin', busy: false };
 
+  /* static texts, in the language the app is showing right now */
+  function applyStaticText() {
+    const en = isEN();
+    const set = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+    set('#cloudSheetTitle', en ? 'Account & sync' : 'الحساب والمزامنة');
+    set('#cloudSheetSub', en ? 'Sign in so your data shows up on all your devices' : 'سجّل دخولك عشان بياناتك تظهر على كل أجهزتك');
+    set('#cloudTabSignIn', en ? 'Sign in' : 'تسجيل الدخول');
+    set('#cloudTabSignUp', en ? 'New account' : 'حساب جديد');
+    set('#cloudEmailLabel', en ? 'Email' : 'البريد الإلكتروني');
+    set('#cloudPasswordLabel', en ? 'Password' : 'كلمة المرور');
+    set('#cloudHint', en
+      ? 'Your data is stored on your own account only. Nobody else can see it.'
+      : 'بياناتك بتتخزن على حسابك انت بس، ومحدش تاني يقدر يشوفها.');
+    set('#cloudSyncBtn', en ? 'Sync now' : 'مزامنة الآن');
+    set('#cloudSignOutBtn', en ? 'Sign out' : 'تسجيل الخروج');
+    set('#closeCloudBtn', en ? 'Close' : 'إغلاق');
+    const label = $('#moreCloudBtn .label');
+    if (label) label.textContent = en ? 'Account & sync' : 'الحساب والمزامنة';
+    const btn = $('#cloudSubmitBtn');
+    if (btn && !state.busy) btn.textContent = state.mode === 'signin'
+      ? (en ? 'Sign in' : 'تسجيل الدخول')
+      : (en ? 'Create account' : 'إنشاء حساب');
+  }
+
   function setMsg(text, kind) {
     const el = $('#cloudMsg');
     if (!el) return;
@@ -201,7 +225,9 @@
     on('#cloudOverlay', 'click', close);
     on('#cloudPassword', 'keydown', (e) => { if (e.key === 'Enter') submit(); });
 
+    applyStaticText();
     if (global.SPCloud) global.SPCloud.subscribe(render);
+    if (global.SPi18n && global.SPi18n.subscribe) global.SPi18n.subscribe(applyStaticText);
     render();
   }
 
