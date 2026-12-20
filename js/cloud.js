@@ -409,7 +409,15 @@
         }
       }
       if (!writeWalletDoc(doc)) return false;
-      try { if (global.SPWallet && typeof SPWallet.render === 'function') SPWallet.render(); } catch (e) {}
+      /* المحفظة تحتفظ بنسخة في الذاكرة، فمجرد إعادة الرسم تعرض القديم.
+         refreshFromStorage تُسقط الذاكرة وتقرأ ما كتبناه للتو. */
+      try {
+        if (global.SPWallet && typeof SPWallet.refreshFromStorage === 'function') {
+          SPWallet.refreshFromStorage();
+        } else if (global.SPWallet && typeof SPWallet.render === 'function') {
+          SPWallet.render();
+        }
+      } catch (e) { console.warn('[Cloud] wallet refresh', e); }
       return true;
     }
     return false;
