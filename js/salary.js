@@ -973,11 +973,52 @@
     renderAdjustments(
       result.adjustments
     );
+
+    renderLock();
   }
 
   // =========================================================
   // Render adjustments
   // =========================================================
+
+  /* ---------- قفل دورة الصرف ---------- */
+  function renderLock() {
+    const btn = document.getElementById('toggleLockBtn');
+    const label = document.getElementById('lockBtnLabel');
+    if (!btn || !label) return;
+
+    const period = getPayPeriod(SPCalendar.getPeriodRef());
+    const key = SPUtils.fmtDate(period.start);
+    const locked = SPStorage.isPeriodLocked(key);
+
+    label.textContent = locked ? t('lock.open') : t('lock.close');
+    btn.classList.toggle('danger', !locked);
+
+    const state = document.getElementById('lockState');
+    if (state) {
+      state.textContent = locked ? t('lock.state_locked') : t('lock.state_open');
+    }
+  }
+
+  async function toggleLock() {
+    const period = getPayPeriod(SPCalendar.getPeriodRef());
+    const key = SPUtils.fmtDate(period.start);
+    const locked = SPStorage.isPeriodLocked(key);
+
+    const ok = await SPUtils.confirmDialog(
+      locked ? t('lock.confirm_open') : t('lock.confirm_close'),
+      {
+        okText: locked ? t('lock.open') : t('lock.close'),
+        danger: !locked,
+        title: t('lock.title')
+      }
+    );
+    if (!ok) return;
+
+    SPStorage.setPeriodLock(key, !locked);
+    renderLock();
+    toast(locked ? t('lock.opened') : t('lock.closed'), 'success');
+  }
 
   function renderAdjustments(
     adjustments
@@ -1247,6 +1288,9 @@
   // =========================================================
 
   function init() {
+    const lockBtn = document.getElementById('toggleLockBtn');
+    if (lockBtn) lockBtn.addEventListener('click', toggleLock);
+
 
     $('#prevPeriodBtn')
       .addEventListener(

@@ -31,7 +31,8 @@
     shifts: 'shifpro_shifts_v2',
     adjustments: 'shifpro_adjustments_v2',
     leaveBalance: 'shifpro_leave_balance_v2',
-    meta: 'shifpro_meta_v2'
+    meta: 'shifpro_meta_v2',
+    locks: 'shifpro_locks_v1'
   };
 
   // ---------- Defaults ----------
@@ -410,13 +411,57 @@
     if (typeof v === 'string') return { status: v }; // legacy
     return v;
   }
+  /* ---------- أقفال دورات الصرف ----------
+     دورة مقفولة = بيانات حضورها وخصوماتها ما تتعدلش حتى تُفتح صريحًا. */
+  function getLocks() {
+    return readJSON(K.locks, {});
+  }
+
+  function periodKeyForDate(dateStr) {
+    try {
+      if (!global.SPCalendar || !SPUtils) return null;
+      const d = new Date(String(dateStr) + 'T12:00:00');
+      if (isNaN(d.getTime())) return null;
+      const p = SPCalendar.getPayPeriod(d);
+      return SPUtils.fmtDate(p.start);
+    } catch (e) { return null; }
+  }
+
+  function isPeriodLocked(dateStr) {
+    const key = periodKeyForDate(dateStr);
+    if (!key) return false;
+    return !!getLocks()[key];
+  }
+
+  function setPeriodLock(dateStr, locked) {
+    const key = periodKeyForDate(dateStr);
+    if (!key) return false;
+    const locks = getLocks();
+    if (locked) locks[key] = { lockedAt: new Date().toISOString() };
+    else delete locks[key];
+    writeJSON(K.locks, locks);
+    notify();
+    return true;
+  }
+
+  function lockedToast() {
+    if (global.SPUtils && SPUtils.toast) {
+      SPUtils.toast(
+        (global.SPi18n ? SPi18n.t('lock.blocked') : 'This pay period is closed'),
+        'warning'
+      );
+    }
+  }
+
   function setEntry(dstr, entry) {
+    if (isPeriodLocked(dstr)) { lockedToast(); return false; }
     const att = getAttendance();
     att[dstr] = entry;
     writeJSON(K.attendance, att);
     notify();
   }
   function deleteEntry(dstr) {
+    if (isPeriodLocked(dstr)) { lockedToast(); return false; }
     const att = getAttendance();
     delete att[dstr];
     writeJSON(K.attendance, att);
@@ -432,16 +477,20 @@
     return getSchedule()[dstr] || null;
   }
   function setSchedule(dstr, code) {
+    if (isPeriodLocked(dstr)) { lockedToast(); return false; }
     const sch = getSchedule();
     if (code) sch[dstr] = code;
     else delete sch[dstr];
     writeJSON(K.schedule, sch);
+    if (blocked > 0) lockedToast();
     notify();
   }
   function setScheduleMany(entries) {
     // entries: { dstr: code, ... } — null/undefined code deletes
     const sch = getSchedule();
+    let blocked = 0;
     Object.keys(entries).forEach((dstr) => {
+      if (isPeriodLocked(dstr)) { blocked++; return; }
       const code = entries[dstr];
       if (code) sch[dstr] = code;
       else delete sch[dstr];
@@ -502,6 +551,7 @@
     return getAdjustments().filter((a) => a.date === dstr);
   }
   function addAdjustment(adj) {
+    if (adj && adj.date && isPeriodLocked(adj.date)) { lockedToast(); return false; }
     const arr = getAdjustments();
     if (!adj.id) adj.id = SPUtils.uuid();
     if (!adj.createdAt) adj.createdAt = new Date().toISOString();
@@ -560,6 +610,7 @@
         adjustments: getAdjustments(),
         leaveBalance: getLeaveBalance(),
         meta: getMeta(),
+        locks: getLocks(),
         wallet: wallet
       }
     };
@@ -575,6 +626,7 @@
     if (Array.isArray(d.adjustments)) writeJSON(K.adjustments, d.adjustments);
     if (d.leaveBalance) writeJSON(K.leaveBalance, d.leaveBalance);
     if (d.meta) writeJSON(K.meta, d.meta);
+    if (d.locks && typeof d.locks === 'object') writeJSON(K.locks, d.locks);
     /* المحفظة الذكية: النسخ الاحتياطي القديم لم يكن يحتويها */
     if (d.wallet && typeof d.wallet === 'object') {
       Object.keys(d.wallet).forEach((key) => {
@@ -628,6 +680,8 @@
     getAdjustments, getAdjustmentsForDate, addAdjustment, deleteAdjustment,
     // Leave balance
     getLeaveBalance, saveLeaveBalance,
+    // Period locks
+    getLocks, isPeriodLocked, setPeriodLock, periodKeyForDate,
     // Meta
     getMeta, setMeta,
     // Backup
