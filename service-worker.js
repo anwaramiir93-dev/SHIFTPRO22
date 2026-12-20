@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.0-no-assistant1';
+const SW_VERSION = 'shiftpro-shell-v6.5.1-cloud1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const APP_SHELL = [
   './css/ios-style.css',
   './css/law-reader.css',
   './css/wallet.css',
+  './css/cloud.css',
   // ملفات i18n (مهمة للتشغيل الأول)
   './locales/ar.js',
   './locales/en.js',
@@ -22,6 +23,8 @@ const APP_SHELL = [
   // موديولات التطبيق
   './js/utils.js',
   './js/storage.js',
+  './js/cloud-config.js',
+  './js/cloud.js',
   './js/clock.js',
   './js/official-holidays.js',
   './js/leaves.js',
@@ -40,6 +43,7 @@ const APP_SHELL = [
   './js/salary.js',
   './js/reports.js',
   './js/settings.js',
+  './js/cloud-ui.js',
   './js/welcome-messages.js',
   // ====== Smart Wallet modules ======
   './js/wallet.js',

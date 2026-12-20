@@ -1898,6 +1898,10 @@
         openLeaveSheet();
         break;
 
+      case 'cloud':
+        if (global.SPCloudUI) global.SPCloudUI.open();
+        break;
+
       case 'stats':
         openStatsSheet();
         break;

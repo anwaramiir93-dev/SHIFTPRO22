@@ -585,6 +585,7 @@
     DEFAULT_LEAVE_BALANCE,
     init,
     subscribe,
+    notify,
     normalizeLegacyAttendance,
     // Settings
     getSettings, saveSettings,

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/ios-style.css?v=6.5.0">
   <link rel="stylesheet" href="css/law-reader.css?v=6.5.0">
   <link rel="stylesheet" href="css/wallet.css?v=6.5.0">
+  <link rel="stylesheet" href="css/cloud.css?v=6.5.0">
   <!-- Arabic-first typography: Cairo (Arabic) + IBM Plex Sans Arabic as fallback.
        We preconnect to Google Fonts only if the network is available; the font
        stack in CSS falls back to system fonts gracefully when offline. -->
@@ -408,6 +409,7 @@
     <div class="section-list" id="moreList">
       <button class="item" id="moreWalletBtn" type="button"><span class="ico-box"><img src="images/icons/wallet.png" alt="" width="22" height="22" loading="eager" decoding="async" style="display:block; width:22px; height:22px; object-fit:contain;" aria-hidden="true"></span><span class="label" data-i18n="wallet.title">المحفظة الذكية</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <button class="item" data-sheet="settings"><span class="ico-box"><img class="menu-icon" src="images/icons/user.png" alt="" aria-hidden="true"></span><span class="label" data-i18n="more.general">المعلومات الشخصية</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span></button>
+      <button class="item" data-sheet="cloud" id="moreCloudBtn" type="button"><span class="ico-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a5 5 0 0 0-9.6-1.4A4 4 0 0 0 6 16h11a3.5 3.5 0 0 0 1-6z"></path></svg></span><span class="label">الحساب والمزامنة</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <button class="item" data-sheet="salarySettings"><span class="ico-box"><img class="menu-icon" src="images/icons/salary.png" alt="" aria-hidden="true"></span><span class="label" data-i18n="settings.section_salary_comp">الراتب والحساب</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <button class="item" data-sheet="shifts"><span class="ico-box"><img class="menu-icon" src="images/icons/shifts.png" alt="" aria-hidden="true"></span><span class="label" data-i18n="more.shifts">إدارة الورديات</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span></button>
       <button class="item" data-sheet="leave"><span class="ico-box"><img class="menu-icon" src="images/icons/leave.png" alt="" aria-hidden="true"></span><span class="label" data-i18n="more.leave">الإجازات والأرصدة</span><span class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span></button>
@@ -1028,6 +1030,40 @@
   <button class="btn ghost block sm mt-3" id="closeBackupBtn"><span data-i18n="common.close">إغلاق</span></button>
 </div>
 
+<!-- ============ SHEET: CLOUD ACCOUNT (sign up / sign in) ============ -->
+<div class="sheet-overlay" id="cloudOverlay"></div>
+<div class="sheet" id="cloudSheet" role="dialog" aria-labelledby="cloudSheetTitle">
+  <h3 id="cloudSheetTitle">الحساب والمزامنة</h3>
+  <p class="sub">سجّل دخولك عشان بياناتك تظهر على كل أجهزتك</p>
+
+  <div id="cloudSignedOut">
+    <div class="cloud-tabs" role="tablist">
+      <button type="button" class="cloud-tab active" id="cloudTabSignIn" role="tab">تسجيل الدخول</button>
+      <button type="button" class="cloud-tab" id="cloudTabSignUp" role="tab">حساب جديد</button>
+    </div>
+    <div class="field">
+      <label for="cloudEmail">البريد الإلكتروني</label>
+      <input type="email" id="cloudEmail" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr">
+    </div>
+    <div class="field">
+      <label for="cloudPassword">كلمة المرور</label>
+      <input type="password" id="cloudPassword" autocomplete="current-password" placeholder="••••••••" dir="ltr">
+    </div>
+    <p class="cloud-hint">بياناتك بتتخزن على حسابك انت بس، ومحدش تاني يقدر يشوفها.</p>
+    <button class="btn primary block sm" id="cloudSubmitBtn" type="button">تسجيل الدخول</button>
+  </div>
+
+  <div id="cloudSignedIn" hidden>
+    <p class="cloud-email" id="cloudAccountEmail"></p>
+    <p class="cloud-status" id="cloudStatus"></p>
+    <button class="btn primary block sm mb-2" id="cloudSyncBtn" type="button">مزامنة الآن</button>
+    <button class="btn ghost block sm" id="cloudSignOutBtn" type="button">تسجيل الخروج</button>
+  </div>
+
+  <p class="cloud-msg" id="cloudMsg" role="status" aria-live="polite"></p>
+  <button class="btn ghost block sm mt-3" id="closeCloudBtn" type="button">إغلاق</button>
+</div>
+
 <!-- ============ SHEET: ABOUT ============ -->
 <div class="sheet-overlay" id="aboutOverlay"></div>
 <div class="sheet" id="aboutSheet" role="dialog">
@@ -1164,6 +1200,8 @@
 <!-- ============ SCRIPTS ============ -->
 <script src="js/utils.js?v=6.5.0"></script>
 <script src="js/storage.js?v=6.5.0"></script>
+<script src="js/cloud-config.js?v=6.5.0"></script>
+<script src="js/cloud.js?v=6.5.0"></script>
 <script src="js/clock.js?v=6.5.0"></script>
 <script src="js/official-holidays.js?v=6.5.0"></script>
 <script src="js/leaves.js?v=6.5.0"></script>
@@ -1182,6 +1220,7 @@
 <script src="js/salary.js?v=6.5.0"></script>
 <script src="js/reports.js?v=6.5.0"></script>
 <script src="js/settings.js?v=6.5.0"></script>
+<script src="js/cloud-ui.js?v=6.5.0"></script>
 <script src="js/welcome-messages.js?v=6.5.0-nameall"></script>
 
 <!-- ============ EGYPTIAN LABOR LAW DATASET ============
