@@ -44,4 +44,27 @@ sw = re.sub(r"const SW_VERSION = '[^']*';",
             "const SW_VERSION = 'shiftpro-shell-v%s';" % version, sw)
 sw_path.write_text(sw, encoding='utf-8')
 
+# ---------- index.html: the About sheet shows the build ----------
+html = html_path.read_text(encoding='utf-8')
+html = re.sub(r'(<span class="muted" data-i18n="about\.version">[^<]*</span><strong>)[^<]*(</strong>)',
+              lambda m: m.group(1) + version + m.group(2), html)
+html_path.write_text(html, encoding='utf-8')
+
+# ---------- service-worker.js: precache the versioned URLs ----------
+# A cache-first worker that precaches plain paths serves whatever the CDN
+# had when it installed. GitHub Pages keeps the previous file for a minute
+# or two after a push, so a fresh install could cache old code and then keep
+# serving it until the next build. Precaching the same ?v= URL the page
+# asks for makes every install fetch a URL the CDN has never seen.
+sw = sw_path.read_text(encoding='utf-8')
+def ver(match):
+    path = match.group(1)
+    if '?v=' in path or not path.startswith('./'):
+        return match.group(0)
+    if path in ('./',) or path.endswith('.png') or path.endswith('.ico'):
+        return match.group(0)
+    return "'" + path + '?v=' + version + "'"
+sw = re.sub(r"'(\./[^']+)'", ver, sw)
+sw_path.write_text(sw, encoding='utf-8')
+
 print('build version applied:', version)
