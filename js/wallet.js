@@ -710,10 +710,14 @@
   // allocation in the new period. Returns the number of wallets affected.
   function rolloverCarryForward(fromPeriodKey) {
     const data = getData();
+    if (!fromPeriodKey) return 0;
     let touched = 0;
     data.wallets.forEach((w) => {
       const stats = walletStats(w, fromPeriodKey);
-      w.amount = round2((w.amount || 0) + stats.balance);
+      /* الترحيل ينقل المتبقي كما هو.
+         كان: w.amount + stats.balance، وstats.balance نفسها = amount − المصروف،
+         فكان التخصيص يتضاعف كل ترحيل (1000 ومصروف 200 ← 1800 ثم 3400). */
+      w.amount = round2(stats.balance);
       touched++;
     });
     if (!saveData()) return -1;
