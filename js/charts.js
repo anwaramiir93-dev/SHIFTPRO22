@@ -215,22 +215,32 @@
     const monthNames = isAr
       ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
       : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    for (let i = months - 1; i >= 0; i--) {
-      const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-      const start = new Date(d.getFullYear(), d.getMonth(), 1);
-      const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    /* دورات الصرف (26 → 25) لا الشهور الميلادية: نفس وحدة الراتب
+       في بقية الشاشات، فالأرقام في الرسم تطابق الجداول. */
+    const periods = [];
+    let ref = new Date();
+
+    for (let i = 0; i < months; i++) {
+      if (!global.SPCalendar) break;
+      const p = SPCalendar.getPayPeriod(ref);
+      periods.unshift(p);
+      ref = new Date(p.start.getFullYear(), p.start.getMonth(), p.start.getDate() - 1);
+    }
+
+    periods.forEach((p) => {
+      const label = monthNames[p.end.getMonth()];
       try {
-        const r = SPSalary.computeSalary(start, end);
+        const r = SPSalary.computeSalary(p.start, p.end);
         result.push({
-          label: monthNames[d.getMonth()],
-          hours: Math.round(r.totalHours || 0),
+          label,
+          hours: Math.round(r.workedHours || r.totalHours || 0),
           overtime: Math.round(r.overtimeHours || 0),
           salary: Math.round(r.netSalary || 0)
         });
       } catch (e) {
-        result.push({ label: monthNames[d.getMonth()], hours: 0, overtime: 0, salary: 0 });
+        result.push({ label, hours: 0, overtime: 0, salary: 0 });
       }
-    }
+    });
     return result;
   }
 
