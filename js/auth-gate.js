@@ -120,6 +120,9 @@
     }
     if (low.indexOf('failed to fetch') !== -1 || low.indexOf('network') !== -1) return T('مفيش اتصال بالإنترنت.', 'No internet connection.');
     if (low.indexOf('user not found') !== -1) return T('مفيش حساب بالبريد ده.', 'No account with that email.');
+    if (low.indexOf('signups not allowed') !== -1 || low.indexOf('signup is disabled') !== -1) {
+      return T('التسجيل مقفول حاليًا على السيرفر. جرّب تاني بعد شوية أو كلّم الدعم.', 'Sign-ups are currently switched off on the server. Try again later.');
+    }
     return msg;
   }
 
