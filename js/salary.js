@@ -1455,8 +1455,12 @@
     const sheet =
       $('#adjSheet');
 
-    $('#adjTitle').textContent =
-      t('adj.sheet_title');
+    /* العنوان يحمل span بـ data-i18n؛ الكتابة على textContent كانت تمحوها
+       فيبقى العنوان عربيًا بعد تبديل اللغة. نحدّث الـ span إن وُجد. */
+    const adjTitleEl = $('#adjTitle');
+    const adjTitleSpan = adjTitleEl ? adjTitleEl.querySelector('[data-i18n]') : null;
+    if (adjTitleSpan) adjTitleSpan.textContent = t('adj.sheet_title');
+    else if (adjTitleEl) adjTitleEl.textContent = t('adj.sheet_title');
 
     $('#adjType').value =
       'bonus';
