@@ -136,8 +136,11 @@
 
     const holidayRateInput = $('#inpHolidayRate');
     if (holidayRateInput) {
-      holidayRateInput.value = (s.holidayRate == null ? 1.5 : s.holidayRate);
+      holidayRateInput.value = (s.holidayRate == null ? 2.5 : s.holidayRate);
     }
+
+    const payModeInput = $('#inpPayMode');
+    if (payModeInput) payModeInput.value = s.payMode || 'hours';
 
     updateHourlyRateHint();
 
@@ -225,7 +228,10 @@
         Number($('#inpOvertimeAfterHours').value) || 0,
 
       holidayRate:
-        Number($('#inpHolidayRate') ? $('#inpHolidayRate').value : 0) || 1.5,
+        Number($('#inpHolidayRate') ? $('#inpHolidayRate').value : 0) || 2.5,
+
+      payMode:
+        ($('#inpPayMode') ? $('#inpPayMode').value : 'hours'),
 
       deductAbsence:
         $('#inpDeductAbsence').checked,
@@ -318,8 +324,8 @@
     const hours = Number($('#inpMonthlyHours') ? $('#inpMonthlyHours').value : 0) || 208;
     const manual = Number($('#inpHourlyRate') ? $('#inpHourlyRate').value : 0) || 0;
     const rate = manual > 0 ? manual : (hours > 0 ? salary / hours : 0);
-    const method = $('#inpSalaryMethod') ? $('#inpSalaryMethod').value : 'monthly';
-    const isMonthly = method === 'monthly';
+    const method = $('#inpPayMode') ? $('#inpPayMode').value : 'hours';
+    const isMonthly = method === 'fixed';
     const parts = [];
     parts.push((isMonthly
       ? 'راتب شهري ثابت: الراتب كامل مهما كانت الساعات، والساعات فوق ' + hours + ' ساعة تُحسب إضافي.'
@@ -2140,7 +2146,7 @@
       const el = $(sel);
       if (el) el.addEventListener('input', updateHourlyRateHint);
     });
-    const methodSel = $('#inpSalaryMethod');
+    const methodSel = $('#inpPayMode');
     if (methodSel) methodSel.addEventListener('change', updateHourlyRateHint);
     bind('#closeBackupBtn', 'click', closeBackupSheet);
     bind('#backupOverlay', 'click', closeBackupSheet);

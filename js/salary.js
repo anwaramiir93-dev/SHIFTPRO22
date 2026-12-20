@@ -109,7 +109,7 @@
   function getHolidayRate() {
     const s = storage.getSettings();
     let r = Number(s.holidayRate);
-    if (!Number.isFinite(r) || r <= 0) r = 1.5;
+    if (!Number.isFinite(r) || r <= 0) r = 2.5;
     if (r > 5) r = 5;
     return r;
   }
@@ -255,10 +255,10 @@
     const holidayRate =
       getHolidayRate();
 
-    /* راتب شهري ثابت = الراتب كامل، والساعات فوق الساعات الشهرية أوفر تايم.
-       أجر بالساعة = الساعات × سعر الساعة. */
+    /* طريقة الحساب يختارها المستخدم: افتراضيًا بالساعة (السلوك القديم)
+       حتى لا يتغير أي رقم قبل أن يختار. */
     const monthlyMode =
-      String(s.salaryMethod || 'monthly') === 'monthly';
+      String(s.payMode || 'hours') === 'fixed';
 
     const counts = {
       A: 0,
@@ -730,11 +730,15 @@
       payableOvertimeHours *
       overtimeRate;
 
-    /* مقابل العمل في العيد: ساعات العيد × سعر الساعة × معامل العيد */
+    /* مقابل العمل في العيد: ساعات العيد × سعر الساعة × (معامل العيد − 1)
+       معامل 2.5 = الأساس محسوب في الراتب + 1.5 إضافية، وهو ما كان يدفعه التطبيق */
+    const holidayExtraFactor =
+      Math.max(0, holidayRate - 1);
+
     const officialHolidayValue =
       officialHolidayHours *
       baseRate *
-      holidayRate;
+      holidayExtraFactor;
 
     const totalDeductions =
       deduction +
@@ -949,7 +953,7 @@
     if (holidayFormula) {
       holidayFormula.textContent = t('salarypage.formula_holiday', {
         hours: fmtNum(result.officialHolidayHours, 2),
-        multiplier: fmtNum(result.holidayRate, 2),
+        multiplier: fmtNum(Math.max(0, result.holidayRate - 1), 2),
         rate: fmtNum(result.baseRate, 2)
       });
     }

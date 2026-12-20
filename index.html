@@ -805,7 +805,14 @@
       </div>
     </div>
     <div class="field">
-      <label data-i18n="settings.method_monthly">طريقة حساب الراتب</label>
+      <label data-i18n="settings.pay_mode">طريقة الحساب</label>
+      <select id="inpPayMode">
+        <option value="hours" data-i18n="settings.pay_mode_hours">بالساعة (الساعات × سعر الساعة)</option>
+        <option value="fixed" data-i18n="settings.pay_mode_fixed">راتب شهري ثابت (الراتب كامل + الساعات فوق الشهرية إضافي)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label data-i18n="settings.method_monthly">أساس الراتب</label>
       <select id="inpSalaryMethod">
         <option value="monthly" data-i18n="settings.method_monthly">راتب شهري ثابت</option>
         <option value="hourly" data-i18n="settings.method_hourly">أجر بالساعة</option>
@@ -836,7 +843,7 @@
     </div>
     <div class="field"><label data-i18n="settings.overtime_multiplier">معامل الإضافي (مثال: 1.5)</label><input type="number" id="inpOvertimeRate" step="0.1" value="1.5" placeholder="1.5" inputmode="decimal"></div>
     <div class="field"><label data-i18n="settings.overtime_threshold">عتبة الإضافي (0 = بعد ساعات الوردية)</label><input type="number" id="inpOvertimeAfterHours" placeholder="0" inputmode="numeric"></div>
-    <div class="field"><label data-i18n="settings.holiday_rate">معامل العمل في العيد (1.5 = مرة ونصف)</label><input type="number" id="inpHolidayRate" step="0.1" value="1.5" placeholder="1.5" inputmode="decimal"></div>
+    <div class="field"><label data-i18n="settings.holiday_rate">معامل العمل في العيد (2.5 = ضعف ونصف إجمالًا، والأساس محسوب في الراتب)</label><input type="number" id="inpHolidayRate" step="0.1" value="2.5" placeholder="2.5" inputmode="decimal"></div>
   </div>
 
   <!-- B.3 Deductions -->
