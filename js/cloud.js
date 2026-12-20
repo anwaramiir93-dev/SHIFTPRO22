@@ -520,6 +520,15 @@
     emit();
   }
 
+  async function resetPassword(email) {
+    if (!CFG) throw new Error('cloud-not-configured');
+    await authCall('/auth/v1/recover', {
+      email: email,
+      options: { emailRedirectTo: global.location.origin + global.location.pathname }
+    });
+    return true;
+  }
+
   async function signOut() {
     try {
       if (session && session.access_token) {
@@ -529,6 +538,7 @@
     saveSession(null);
     stopLoop();
     emit();
+    try { global.dispatchEvent(new CustomEvent('shiftpro-cloud-signed-out')); } catch (e) {}
   }
 
   /* ---------------------------------------------------------------- loop */
@@ -642,6 +652,7 @@
     signUp,
     signIn,
     signOut,
+    resetPassword,
     sync,
     syncNow: sync,
     pendingCount: () => Object.keys(outbox).length,

@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.5-account1';
+const SW_VERSION = 'shiftpro-shell-v6.5.6-authpage1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -44,6 +44,7 @@ const APP_SHELL = [
   './js/reports.js',
   './js/settings.js',
   './js/cloud-ui.js',
+  './js/auth-gate.js',
   './js/welcome-messages.js',
   // ====== Smart Wallet modules ======
   './js/wallet.js',

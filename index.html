@@ -55,6 +55,56 @@
   </div>
 </div>
 
+<!-- ============ FULL-SCREEN AUTH GATE ============ -->
+<div class="auth-gate" id="authGate" hidden>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-logo" aria-hidden="true">SP</span>
+      <h1 class="auth-title">SHIFTPRO</h1>
+      <p class="auth-sub">وردياتك وحضورك وراتبك في مكان واحد</p>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" id="authTabSignIn" role="tab">دخول</button>
+      <button type="button" class="auth-tab" id="authTabSignUp" role="tab">حساب جديد</button>
+    </div>
+
+    <form id="authForm" novalidate>
+      <label class="auth-field">
+        <span>البريد الإلكتروني</span>
+        <input type="email" id="authEmail" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required>
+      </label>
+
+      <label class="auth-field">
+        <span>كلمة المرور</span>
+        <span class="auth-pass-wrap">
+          <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" dir="ltr" required>
+          <button type="button" class="auth-eye" id="authEye" aria-label="إظهار كلمة المرور" title="إظهار كلمة المرور">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </span>
+      </label>
+
+      <label class="auth-check" for="authImportLocal">
+        <input type="checkbox" id="authImportLocal" checked>
+        <span id="authImportLabel">ارفع بيانات الجهاز دي على الحساب</span>
+      </label>
+
+      <p class="auth-error" id="authError" role="alert" aria-live="polite"></p>
+
+      <button type="submit" class="btn primary block" id="authSubmit">دخول</button>
+      <button type="button" class="auth-link" id="authForgot">نسيت كلمة السر؟</button>
+    </form>
+
+    <div class="auth-offline" id="authOffline" hidden>
+      <p class="auth-offline-note" id="authOfflineNote"></p>
+      <button type="button" class="btn ghost block" id="authLocalBtn">افتح بيانات الجهاز من غير حساب</button>
+    </div>
+
+    <p class="auth-foot" id="authFoot">بياناتك بتتخزن على حسابك انت بس، ومحدش تاني يقدر يشوفها.</p>
+  </div>
+</div>
+
 <!-- ============ TOP BAR ============ -->
 <header class="topbar">
   <div class="brand">
@@ -62,10 +112,6 @@
     <span class="name" id="workerName">—</span>
   </div>
   <div class="actions">
-    <button class="icon-btn account-btn" id="accountQuickBtn" type="button" aria-label="الحساب والمزامنة" title="الحساب والمزامنة">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg>
-      <span class="account-btn-label" id="accountQuickLabel">دخول</span>
-    </button>
     <button class="icon-btn" id="searchBtn" data-i18n-aria="header.search_aria" aria-label="بحث" title="بحث">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
     </button>
@@ -1230,6 +1276,7 @@
 <script src="js/reports.js?v=6.5.0"></script>
 <script src="js/settings.js?v=6.5.0"></script>
 <script src="js/cloud-ui.js?v=6.5.0"></script>
+<script src="js/auth-gate.js?v=6.5.0"></script>
 <script src="js/welcome-messages.js?v=6.5.0-nameall"></script>
 
 <!-- ============ EGYPTIAN LABOR LAW DATASET ============
