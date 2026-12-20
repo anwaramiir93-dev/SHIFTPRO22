@@ -585,6 +585,20 @@
         );
       }
 
+      // ---------- Label for screen readers ----------
+      // الخلية كانت تُقرأ كأرقام فقط؛ نضيف وصفًا كاملًا: اليوم ثم الوردية ثم الساعات ثم الحالة.
+      try {
+        const dLabel = SPi18n
+          ? SPi18n.formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })
+          : SPUtils.fmtDate(date);
+        const shiftLabel = officialHoliday
+          ? localizedHolidayName(officialHoliday)
+          : (shift ? SPUtils.shiftDisplayName(shift) : t('calendar.day_unset'));
+        const statusLabel = status ? SPAttendance.statusLabel(status) : '';
+        const hoursLabel = hours ? SPUtils.fmtHours(hours) : '';
+        cell.setAttribute('aria-label', [dLabel, shiftLabel, hoursLabel, statusLabel].filter(Boolean).join('، '));
+      } catch (e) {}
+
       // ---------- Click ----------
 
       cell.addEventListener(
