@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.56-swcache1';
+const SW_VERSION = 'shiftpro-shell-v6.5.57-swcache2';
 const APP_SHELL = [
   './',
   './index.html?v=6.5.56-swcache1',
@@ -141,7 +141,11 @@ self.addEventListener('fetch', (event) => {
 
   // Static assets -> cache first, then network
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
+    /* مطابقة تامة أولًا: الطلب يحمل ?v=<build>، والنسخة القديمة في الكاش
+       مسجّلة بدون ?v، فالمطابقة مع تجاهل البحث كانت تُعيد ملفات بناء سابق
+       حتى بعد نشر بناء جديد. المطابقة التامة تُجبر الشبكة على جلب الجديد،
+       ويبقى تجاهل البحث احتياطًا للطلبات بلا ?v (مثل روابط الصور). */
+    caches.match(req).then((exact) => exact || caches.match(req, { ignoreSearch: true })).then((cached) => {
       if (cached) return cached;
       return fetch(req)
         .then((res) => {
