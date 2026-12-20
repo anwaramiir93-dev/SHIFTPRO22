@@ -673,6 +673,13 @@
     $('#shiftHours').value =
       shift ? shift.hours : 0;
 
+    $('#shiftOtAfter').value =
+      shift
+        ? (Number(shift.overtimeAfterHours) > 0
+            ? shift.overtimeAfterHours
+            : (Number(shift.hours) || ''))
+        : '';
+
     $('#shiftColor').value =
       shift ? shift.color : '#3b82f6';
 
@@ -749,6 +756,10 @@
       startTime: start,
       endTime: end,
       hours,
+
+      /* عتبة الإضافي لهذا النوع: 0 = اتبع العتبة العامة ثم ساعات الوردية */
+      overtimeAfterHours:
+        Number($('#shiftOtAfter').value) || 0,
 
       color:
         $('#shiftColor').value,

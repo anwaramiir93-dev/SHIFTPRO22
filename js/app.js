@@ -88,8 +88,12 @@
     if (!card) return;
     const now = new Date();
     const today = fmtDate(now);
-    const entry = storage.getEntry(today);
-    const active = entry && (entry.status === 'A' || entry.status === 'X') && entry.from && !entry.to;
+    const openRec =
+      global.SPAttendance && SPAttendance.findOpenEntry
+        ? SPAttendance.findOpenEntry()
+        : null;
+    const entry = openRec ? openRec.entry : storage.getEntry(today);
+    const active = !!(openRec && openRec.entry.from);
     card.hidden = !active;
     if (!active) return;
 
@@ -98,7 +102,8 @@
     const elapsedSeconds = Number.isNaN(startedAt.getTime())
       ? 0
       : Math.max(0, Math.floor((now.getTime() - startedAt.getTime()) / 1000));
-    const scheduledCode = storage.getScheduledCode(today);
+    const shiftDay = openRec ? openRec.dstr : today;
+    const scheduledCode = storage.getScheduledCode(shiftDay);
     const shift = scheduledCode ? storage.getShiftByCode(scheduledCode) : null;
     const settings = storage.getSettings();
     const requiredHours = Math.max(0, Number(shift ? shift.hours : settings.shiftHours) || 12);
@@ -198,14 +203,21 @@
       ]));
     }
     // Attendance pill
-    if (entry) {
+    const openRec =
+      global.SPAttendance && SPAttendance.findOpenEntry
+        ? SPAttendance.findOpenEntry()
+        : null;
+    const openEntry = openRec ? openRec.entry : null;
+    const shownEntry = entry || openEntry;
+
+    if (shownEntry) {
       const map = {
         A: ['present', t('dashboard.status_present')],
         X: ['double', t('dashboard.status_double')],
         L: ['leave', t('dashboard.status_leave')],
         B: ['absent', t('dashboard.status_absent')]
       };
-      const m = map[entry.status];
+      const m = map[shownEntry.status];
       if (m) {
         pillsContainer.appendChild(el('span', { class: 'status-pill ' + m[0] }, [
           el('i', { class: 'dot' }), m[1]
@@ -218,12 +230,12 @@
     }
 
     // Check-in / Check-out buttons
-    const hasCheckIn = entry && (entry.status === 'A' || entry.status === 'X') && entry.from;
-    const hasCheckOut = entry && (entry.status === 'A' || entry.status === 'X') && entry.to;
+    const hasCheckIn = !!(openEntry && openEntry.from);
+    const hasCheckOut = !!(entry && (entry.status === 'A' || entry.status === 'X') && entry.to);
     $('#checkinActions').hidden = !!hasCheckIn;
     $('#checkoutActions').hidden = !hasCheckIn || !!hasCheckOut;
     if (hasCheckIn) {
-      $('#checkinTime').textContent = t('dashboard.checkin_done', { time: fmtTime12(entry.from) });
+      $('#checkinTime').textContent = t('dashboard.checkin_done', { time: fmtTime12(openEntry.from) });
     } else {
       $('#checkinTime').textContent = t('dashboard.checkin_hint');
     }

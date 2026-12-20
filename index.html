@@ -714,6 +714,22 @@
 </div>
   <p class="hint" id="durationPreview" style="margin:0 0 12px;min-height:18px;color:var(--accent);font-weight:700;"></p>
 
+  <div class="field" id="breakRow">
+    <label for="inpBreakMinutes" data-i18n="attendance.break_minutes">الاستراحة غير المدفوعة (دقائق)</label>
+    <input
+      type="number"
+      id="inpBreakMinutes"
+      min="0"
+      max="720"
+      step="5"
+      value="0"
+      inputmode="numeric"
+      data-i18n-placeholder="attendance.break_ph"
+      placeholder="0"
+    >
+    <p class="hint" style="margin:6px 0 0;font-weight:400;" data-i18n="attendance.break_hint">تُخصم من الساعات المدفوعة. اتركها صفر لو مفيش استراحة.</p>
+  </div>
+
   <div class="sheet-actions full-3 mb-2">
     <button class="btn success sm" id="btnX" data-i18n="dashboard.status_double">مطبق</button>
     <button class="btn sm" id="btnL" style="background:rgba(245,158,11,.18);color:var(--leave);border-color:rgba(245,158,11,.4);" data-i18n="dashboard.status_leave">إجازة</button>
@@ -872,7 +888,7 @@
       <label class="switch"><input type="checkbox" id="inpOvertimeEnabled" checked><span class="slider"></span></label>
     </div>
     <div class="field"><label data-i18n="settings.overtime_multiplier">معامل الإضافي (مثال: 1.5)</label><input type="number" id="inpOvertimeRate" step="0.1" value="1.5" placeholder="1.5" inputmode="decimal"></div>
-    <div class="field"><label data-i18n="settings.overtime_threshold">عتبة الإضافي (0 = بعد ساعات الوردية)</label><input type="number" id="inpOvertimeAfterHours" placeholder="0" inputmode="numeric"></div>
+    <div class="field"><label data-i18n="settings.overtime_threshold">عتبة الإضافي الافتراضية (0 = ساعات الوردية)</label><input type="number" id="inpOvertimeAfterHours" placeholder="0" inputmode="numeric"></div>
     <div class="field"><label data-i18n="settings.holiday_rate">معامل العمل في العيد (2.5 = ضعف ونصف إجمالًا، والأساس محسوب في الراتب)</label><input type="number" id="inpHolidayRate" step="0.1" value="2.5" placeholder="2.5" inputmode="decimal"></div>
   </div>
 
@@ -1008,6 +1024,7 @@
     <div class="field"><label data-i18n="attendance.end_time">وقت النهاية</label><input type="time" id="shiftEnd"></div>
   </div>
   <div class="field"><label data-i18n="shifts.hours_auto">عدد الساعات (0 = حساب تلقائي)</label><input type="number" id="shiftHours" placeholder="0"></div>
+  <div class="field"><label data-i18n="shifts.ot_after_label">الإضافي يبدأ بعد (ساعات)</label><input type="number" id="shiftOtAfter" placeholder="12" min="0" step="0.5" inputmode="decimal"><p class="hint" style="margin:6px 0 0;font-weight:400;" data-i18n="shifts.ot_after_hint">افتراضيًا ساعات الوردية نفسها. القيمة هنا تسبق العتبة العامة في الإعدادات.</p></div>
   <div class="field"><label data-i18n="shifts.color">اللون</label><input type="color" id="shiftColor" value="#3b82f6" style="width:100%;height:44px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--panel-2);"></div>
   <div class="setting-row">
     <div class="meta"><div class="t1" data-i18n="shifts.is_workday">يُعتبر يوم عمل</div><div class="t2" data-i18n="shifts.is_workday_sub">يدخل في حساب الراتب</div></div>

@@ -165,6 +165,20 @@
     const min = timeDiffMin(from, to);
     return Math.round((min / 60) * 100) / 100;
   }
+  /* دقائق بين لحظتين على الساعة الحائطية (تاريخ + وقت).
+     تُحسب على التقويم لا بطرح كائني تاريخ، حتى لا يضيف تغيير التوقيت
+     الصيفي ساعة ولا يحذفها. */
+  function wallMinutes(dateA, timeA, dateB, timeB) {
+    const a = timeToMin(timeA);
+    const b = timeToMin(timeB);
+    if (a == null || b == null) return null;
+    const da = parseDate(String(dateA || ''));
+    const db = parseDate(String(dateB || ''));
+    if (Number.isNaN(da.getTime()) || Number.isNaN(db.getTime())) return null;
+    // منتصف الليل المحلي قد يكون 23 أو 25 ساعة بعيدًا في يوم تغيير التوقيت
+    const days = Math.round((db - da) / 86400000);
+    return days * 1440 + (b - a);
+  }
   function fmtTime12(hhmm) {
     if (global.SPi18n) return SPi18n.fmtTime12(hhmm);
     if (!hhmm) return '';
@@ -338,7 +352,7 @@
     monthNamesAr, monthShortAr, weekdayNamesAr, weekdayShortAr,
     monthNames, monthShort, weekdayNames, weekdayShort,
     formatHijri,
-    timeToMin, minToTime, timeDiffMin, computeRangeHours, fmtTime12, nowHHMM, fmtDateTime,
+    timeToMin, minToTime, timeDiffMin, computeRangeHours, wallMinutes, fmtTime12, nowHHMM, fmtDateTime,
     fmtNum, fmtCurrency, fmtHours, shiftDisplayName,
     debounce, uuid, deepClone,
     toast, confirmDialog,

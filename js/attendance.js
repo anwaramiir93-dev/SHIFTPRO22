@@ -76,6 +76,18 @@
 
   // ---------- Hours & overtime computation ----------
 
+  /* طول وردية اليوم بالساعات (أو ساعات الإعدادات لو اليوم بلا وردية) */
+  function dayShiftHours(date) {
+    const shift = getShiftForDate(date);
+
+    const hours =
+      shift && Number(shift.hours) > 0
+        ? Number(shift.hours)
+        : (Number(storage.getSettings().shiftHours) || 12);
+
+    return Math.min(24, hours);
+  }
+
   function getShiftForDate(date) {
     const dstr = fmtDate(date);
     const code = storage.getScheduledCode(dstr);
@@ -85,7 +97,7 @@
       : null;
   }
 
-  function computeLateMinutes(date, fromTime) {
+  function computeLateMinutes(date, fromTime, entry) {
     if (!fromTime) return 0;
 
     const shift = getShiftForDate(date);
@@ -99,14 +111,32 @@
         storage.getSettings().lateGraceMinutes
       ) || 0;
 
-    const diff =
-      timeDiffMin(
+    const shiftMinutes =
+      Number(shift.hours) > 0
+        ? Math.round(Number(shift.hours) * 60)
+        : 12 * 60;
+
+    const fromDate =
+      (entry && entry.fromDate) ||
+      fmtDate(date);
+
+    /* الفارق بالتاريخ لا بالساعة فقط. الحد القديم (أكثر من 12 ساعة = صفر)
+       كان يجعل الدخول 19:00 تأخيرًا 720 دقيقة و19:05 صفرًا. */
+    let diff =
+      SPUtils.wallMinutes(
+        fmtDate(date),
         shift.startTime,
+        fromDate,
         fromTime
       );
 
-    if (diff > 12 * 60) {
+    if (diff == null || diff <= 0) {
       return 0;
+    }
+
+    /* لا يتأخر أكثر من طول الوردية: من فاته اليوم كله يُحسب عليه طولها */
+    if (diff > shiftMinutes) {
+      diff = shiftMinutes;
     }
 
     return Math.max(
@@ -115,7 +145,7 @@
     );
   }
 
-  function computeEarlyLeaveMinutes(date, toTime) {
+  function computeEarlyLeaveMinutes(date, toTime, entry) {
     if (!toTime) return 0;
 
     const shift = getShiftForDate(date);
@@ -124,20 +154,46 @@
       return 0;
     }
 
-    const diff =
-      timeDiffMin(
+    const shiftMinutes =
+      Number(shift.hours) > 0
+        ? Math.round(Number(shift.hours) * 60)
+        : 12 * 60;
+
+    const startDate = fmtDate(date);
+    const overnight =
+      shift.startTime && shift.endTime <= shift.startTime;
+    const endDate = overnight
+      ? fmtDate(addDays(parseDate(startDate), 1))
+      : startDate;
+
+    let toDate = (entry && entry.toDate) || startDate;
+
+    /* انصراف بعد منتصف الليل مسجّل بتاريخ اليوم نفسه */
+    if (
+      overnight &&
+      toDate === startDate &&
+      timeToMin(toTime) < timeToMin(shift.startTime)
+    ) {
+      toDate = endDate;
+    }
+
+    let diff =
+      SPUtils.wallMinutes(
+        toDate,
         toTime,
+        endDate,
         shift.endTime
       );
 
-    if (diff > 12 * 60) {
+    if (diff == null || diff <= 0) {
       return 0;
     }
 
-    return Math.max(
-      0,
-      diff
-    );
+    if (diff > shiftMinutes) {
+      diff = shiftMinutes;
+    }
+
+    return diff;
   }
 
   function computeOvertimeHours(date, entry) {
@@ -148,35 +204,122 @@
       return 0;
     }
 
+    if (!entry || !entry.from) {
+      return 0;
+    }
+
     const actualHours =
       computeActualHours(entry);
 
-    let threshold =
-      Number(
-        settings.overtimeAfterHours
-      ) || 0;
+    const shift =
+      getShiftForDate(date);
 
-    if (threshold === 0) {
-      const shift =
-        getShiftForDate(date);
+    /* عتبة الإضافي يحددها المستخدم: عتبة نوع الوردية أولًا، ثم العتبة
+       العامة في الإعدادات، ثم ساعات الوردية نفسها. لا يختار التطبيق
+       رقمًا من عنده. */
+    const shiftThreshold =
+      shift && Number(shift.overtimeAfterHours) > 0
+        ? Number(shift.overtimeAfterHours)
+        : 0;
 
-      threshold = shift
-        ? Number(shift.hours) || 0
-        : (
-            Number(
-              settings.shiftHours
-            ) || 12
+    const settingsThreshold =
+      Number(settings.overtimeAfterHours) || 0;
+
+    const threshold =
+      shiftThreshold > 0
+        ? shiftThreshold
+        : (settingsThreshold > 0
+            ? settingsThreshold
+            : (shift && Number(shift.hours) > 0
+                ? Number(shift.hours)
+                : (Number(settings.shiftHours) || 12)));
+
+    let otHours = null;
+
+    if (
+      shift &&
+      shift.startTime &&
+      shift.endTime &&
+      entry.fromDate
+    ) {
+      /* الإضافي هو الوقت بعد نهاية الوردية المجدولة فقط،
+         فالحضور المبكر لم يعد يُدفع بسعر الإضافي. */
+      const startDate = entry.fromDate;
+      const overnight =
+        shift.endTime <= shift.startTime;
+      const endDate = overnight
+        ? fmtDate(addDays(parseDate(startDate), 1))
+        : startDate;
+
+      const toDate =
+        entry.to
+          ? (entry.toDate || startDate)
+          : fmtDate(new Date());
+      const toTime = entry.to || nowHHMM();
+
+      /* بداية الإضافي = بداية الوردية + العتبة (قد تمتد لليوم التالي) */
+      const startMin =
+        SPUtils.timeToMin(shift.startTime) || 0;
+      const otMin =
+        startMin + Math.round(threshold * 60);
+      const otDayOffset =
+        Math.floor(otMin / 1440);
+      const otClock =
+        ((otMin % 1440) + 1440) % 1440;
+      const otDate =
+        otDayOffset > 0
+          ? fmtDate(addDays(parseDate(startDate), otDayOffset))
+          : startDate;
+      const otTime =
+        String(Math.floor(otClock / 60)).padStart(2, '0') +
+        ':' +
+        String(otClock % 60).padStart(2, '0');
+
+      let workedToEnd =
+        SPUtils.wallMinutes(
+          startDate,
+          entry.from,
+          otDate,
+          otTime
+        );
+
+      if (workedToEnd != null && workedToEnd < 0) {
+        workedToEnd += 1440;
+      }
+
+      let worked =
+        SPUtils.wallMinutes(
+          startDate,
+          entry.from,
+          toDate,
+          toTime
+        );
+
+      if (worked != null && worked < 0) {
+        worked += 1440;
+      }
+
+      if (worked != null && workedToEnd != null) {
+        otHours =
+          Math.max(
+            0,
+            (worked - Math.max(0, workedToEnd)) / 60
           );
+      }
+    }
+
+    if (otHours == null) {
+      /* بلا وردية مجدولة: العتبة المحددة في الإعدادات كما هي اليوم */
+      otHours = Math.max(0, actualHours - threshold);
+    }
+
+    if (otHours > actualHours) {
+      otHours = actualHours;
     }
 
     return Math.max(
       0,
-      Math.round(
-        (
-          actualHours -
-          threshold
-        ) * 100
-      ) / 100
+      Math.round(otHours * 100) / 100
     );
   }
 
@@ -199,62 +342,36 @@
       entry.fromDate &&
       entry.toDate
     ) {
-      const start =
-        new Date(
-          entry.fromDate +
-          'T' +
-          entry.from +
-          ':00'
+      /* المدة على الساعة الحائطية: طرح كائني التاريخ كان يضيف ساعة
+         أو يحذفها في يوم تغيير التوقيت الصيفي. */
+      const mins =
+        SPUtils.wallMinutes(
+          entry.fromDate,
+          entry.from,
+          entry.toDate,
+          entry.to
         );
 
-      const end =
-        new Date(
-          entry.toDate +
-          'T' +
-          entry.to +
-          ':00'
-        );
+      if (mins == null) {
+        return 0;
+      }
 
+      if (mins > 0) {
+        return Math.round((mins / 60) * 100) / 100;
+      }
+
+      /* وردية ليلية بنفس التاريخ: الانصراف بعد منتصف الليل */
       if (
-        Number.isNaN(
-          start.getTime()
-        ) ||
-        Number.isNaN(
-          end.getTime()
-        )
+        entry.fromDate === entry.toDate &&
+        entry.to < entry.from
       ) {
-        return 0;
-      }
-
-      const diff =
-        (
-          end - start
-        ) / 3600000;
-
-      if (diff <= 0) {
-        /* وردية ليلية بنفس التاريخ: الانصراف بعد منتصف الليل.
-           الشاشة كانت تعرض 8 ساعات والراتب يحسب 12 (ساعات الوردية)،
-           فنكمّل اليوم هنا بدل إرجاع صفر. */
-        if (
-          entry.fromDate === entry.toDate &&
-          entry.to < entry.from
-        ) {
-          const wrapped =
-            (
-              end.getTime() + 24 * 3600000 - start.getTime()
-            ) / 3600000;
-
-          if (wrapped > 0) {
-            return Math.round(wrapped * 100) / 100;
-          }
+        const wrapped = mins + 1440;
+        if (wrapped > 0) {
+          return Math.round((wrapped / 60) * 100) / 100;
         }
-
-        return 0;
       }
 
-      return Math.round(
-        diff * 100
-      ) / 100;
+      return 0;
     }
 
     return computeRangeHours(
@@ -389,7 +506,11 @@
         );
 
       if (duration > 0) {
-        return duration;
+        /* الاستراحة غير المدفوعة تُخصم من الساعات المدفوعة */
+        const breakHours =
+          (Number(entry.breakMinutes) || 0) / 60;
+
+        return Math.max(0, duration - breakHours);
       }
     }
 
@@ -647,12 +768,19 @@
         entry.status === 'B'
       );
 
+    if ($('#inpBreakMinutes')) {
+      $('#inpBreakMinutes').value =
+        entry && entry.breakMinutes
+          ? entry.breakMinutes
+          : 0;
+    }
+
     if ($('#inpLeaveHours')) {
       $('#inpLeaveHours').value =
         entry &&
         entry.leaveHours != null
           ? entry.leaveHours
-          : '8';
+          : String(dayShiftHours(date));
     }
 
     updateLeaveHoursVisibility(
@@ -912,7 +1040,8 @@
         ? 0
         : computeLateMinutes(
             activeDate,
-            from
+            from,
+            entry
           );
 
     const early =
@@ -921,7 +1050,8 @@
         ? 0
         : computeEarlyLeaveMinutes(
             activeDate,
-            to
+            to,
+            entry
           );
 
     $('#daySheetHours')
@@ -976,6 +1106,9 @@
 
     const leaveHoursInput =
       $('#inpLeaveHours');
+
+    const breakInput =
+      $('#inpBreakMinutes');
 
     let leaveHours =
       leaveHoursInput
@@ -1044,6 +1177,16 @@
                   )
                 : ''
             );
+
+      const breakMinutes =
+        breakInput
+          ? Math.round(Number(breakInput.value) || 0)
+          : 0;
+
+      if (breakMinutes > 0) {
+        entry.breakMinutes =
+          Math.min(720, breakMinutes);
+      }
 
       if (
         entry.fromDate &&
@@ -1139,7 +1282,7 @@
           hours
         )
       ) {
-        hours = 8;
+        hours = dayShiftHours(activeDate);
       }
 
       hours =
@@ -1184,7 +1327,7 @@
       if (!originalEntry) {
         originalEntry = {
           status: 'L',
-          leaveHours: 8
+          leaveHours: dayShiftHours(activeDate)
         };
       } else {
         originalEntry =
@@ -1207,7 +1350,7 @@
           )
         ) {
           originalEntry.leaveHours =
-            8;
+            dayShiftHours(activeDate);
         }
       }
 
@@ -1623,12 +1766,56 @@
 
   // ---------- Dashboard quick actions ----------
 
+  /* حضور مفتوح (بدون انصراف): اليوم، أو وردية ليل بدأت أمس ولم تُغلق.
+     الشاشة الرئيسية كانت تقرأ تاريخ اليوم فقط، فوردية الليل لا تُغلق
+     بعد منتصف الليل ويُنشأ يوم جديد بالغلط. */
+  function findOpenEntry() {
+    const today = new Date();
+
+    const dates = [
+      fmtDate(today),
+      fmtDate(SPUtils.addDays(today, -1))
+    ];
+
+    for (let i = 0; i < dates.length; i++) {
+      const dstr = dates[i];
+      const entry = storage.getEntry(dstr);
+
+      if (
+        entry &&
+        (entry.status === 'A' || entry.status === 'X') &&
+        entry.from &&
+        !entry.to
+      ) {
+        return { dstr: dstr, entry: entry };
+      }
+    }
+
+    return null;
+  }
+
   function checkInToday() {
     const today =
       new Date();
 
     const dstr =
       fmtDate(today);
+
+    const open =
+      findOpenEntry();
+
+    if (open) {
+      toast(
+        t('attendance.already_checked_in', {
+          time: fmtTime12(open.entry.from)
+        }),
+        'info'
+      );
+
+      SPApp.onDataChange();
+
+      return;
+    }
 
     let entry =
       storage.getEntry(
@@ -1676,10 +1863,14 @@
     const dstr =
       fmtDate(today);
 
+    const open =
+      findOpenEntry();
+
+    const targetDate =
+      open ? open.dstr : dstr;
+
     let entry =
-      storage.getEntry(
-        dstr
-      );
+      open ? open.entry : storage.getEntry(dstr);
 
     if (
       !entry ||
@@ -1699,14 +1890,13 @@
     entry.to =
       nowHHMM();
 
-    if (!entry.toDate) {
-      entry.toDate =
-        dstr;
-    }
+    /* الانصراف يحدث النهارده حتى لو الوردية بدأت أمس */
+    entry.toDate =
+      dstr;
 
     if (window.SPUndoRedo) SPUndoRedo.pushUndo("set entry");
     storage.setEntry(
-      dstr,
+      targetDate,
       entry
     );
 
@@ -1728,6 +1918,14 @@
         'click',
         closeDaySheet
       );
+
+    if ($('#inpBreakMinutes')) {
+      $('#inpBreakMinutes')
+        .addEventListener(
+          'input',
+          () => updateComputedStats()
+        );
+    }
 
     $('#inpFrom')
       .addEventListener(
@@ -1922,6 +2120,8 @@
     computeOvertimeHours,
     computeLateMinutes,
     computeEarlyLeaveMinutes,
+    findOpenEntry,
+    dayShiftHours,
     dayValue,
     statusLabel,
     statusLabels

@@ -300,6 +300,12 @@
     let lateTotal = 0;
     let earlyTotal = 0;
 
+    /* دقائق تأخير لم تُخصم بعد من الساعات المدفوعة */
+    let lateUnpaidMinutes = 0;
+
+    /* ساعات الغياب بعدد ساعات وردية كل يوم */
+    let absenceHours = 0;
+
     let paidLeaveHours = 0;
     let unpaidLeaveHours = 0;
 
@@ -402,6 +408,16 @@
 
       if (status === 'B') {
         counts.B++;
+
+        const absentShift =
+          storage.getShiftByCode(
+            storage.getScheduledCode(dstr)
+          );
+
+        absenceHours +=
+          absentShift && Number(absentShift.hours) > 0
+            ? Number(absentShift.hours)
+            : (Number(s.shiftHours) || 12);
       }
 
       // =====================================================
@@ -544,7 +560,8 @@
           late =
             SPAttendance.computeLateMinutes(
               d,
-              entry.from
+              entry.from,
+              entry
             );
         }
 
@@ -556,7 +573,8 @@
           early =
             SPAttendance.computeEarlyLeaveMinutes(
               d,
-              entry.to
+              entry.to,
+              entry
             );
         }
 
@@ -565,6 +583,28 @@
 
         earlyTotal +=
           early;
+
+        if (late > 0) {
+          const lateShift =
+            storage.getShiftByCode(
+              storage.getScheduledCode(dstr)
+            );
+
+          const shiftMinutes =
+            lateShift && Number(lateShift.hours) > 0
+              ? Math.round(Number(lateShift.hours) * 60)
+              : Math.round((Number(s.shiftHours) || 12) * 60);
+
+          /* الدقائق التي نقصت من الساعات المدفوعة أصلًا */
+          const lostMinutes =
+            Math.max(
+              0,
+              shiftMinutes - Math.round(actual * 60)
+            );
+
+          lateUnpaidMinutes +=
+            Math.max(0, late - lostMinutes);
+        }
       }
 
       // =====================================================
@@ -664,16 +704,10 @@
 
     if (s.deductAbsence) {
 
-      const dayValue =
-        baseRate *
-        (
-          Number(s.shiftHours) ||
-          12
-        );
-
+      /* خصم الغياب بعدد ساعات وردية اليوم نفسه، لا 12 ساعة دائمًا */
       absenceDeduction =
-        counts.B *
-        dayValue;
+        absenceHours *
+        baseRate;
     }
 
     // =========================================================
@@ -684,11 +718,11 @@
 
     if (s.deductLate) {
 
-      const lateHours =
-        lateTotal / 60;
-
+      /* دقائق التأخير تُخصم من الساعات المدفوعة أصلًا (الساعات الفعلية)،
+         فخصمها مرة ثانية كان يحمّل نفس الدقائق مرتين. يُخصم هنا فقط
+         ما لم يُنقص من الساعات: تأخير عوّضه الموظف بالبقاء بعد الوردية. */
       lateDeduction =
-        lateHours *
+        (lateUnpaidMinutes / 60) *
         baseRate;
     }
 

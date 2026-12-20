@@ -513,8 +513,8 @@
     if (code) sch[dstr] = code;
     else delete sch[dstr];
     writeJSON(K.schedule, sch);
-    if (blocked > 0) lockedToast();
     notify();
+    return true;
   }
   function setScheduleMany(entries) {
     // entries: { dstr: code, ... } — null/undefined code deletes
