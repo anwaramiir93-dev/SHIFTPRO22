@@ -655,6 +655,9 @@
     'notifsheet.module_missing': 'Notifications module unavailable',
 
     // ====== Sheet: Shifts ======
+    'shifts.edit_sub': 'Shift name, times, hours, and the colour it takes in the calendar',
+    'leave.new_request_sub': 'Pick the type and dates; the balance and hours update automatically',
+    'adj.sheet_sub': 'One item on a specific date, added to or deducted from that period pay',
     'shifts.title': 'Shift manager',
     'shifts.sub': 'Add or edit your custom shift types',
     'shifts.add_btn': 'Add new shift',
