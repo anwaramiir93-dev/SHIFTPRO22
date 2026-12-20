@@ -870,12 +870,22 @@
     const at = new Date(String(dateStr) + 'T00:00:00').getTime();
     const merged = Object.assign({}, current);
 
-    log.forEach((e) => {
-      const t = new Date(e.ts).getTime();
-      if (!(t > at)) return;
-      if (e.from === null || e.from === undefined) return;
-      merged[e.field] = e.from;
-    });
+    /* التراجع من الأحدث للأقدم: لكل حقل نأخذ «قيمته قبل» من أول تغيير
+       حدث بعد تاريخ الفترة (أي التغيير الذي كان ساريًا وقتها)، لا من آخر
+       تغيير. بدون ذلك، تغييران متعاكسان يعطيان فرقًا بالمقلوب. */
+    const rolledBack = {};
+
+    log
+      .slice()
+      .sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime())
+      .forEach((e) => {
+        const t = new Date(e.ts).getTime();
+        if (!(t > at)) return;
+        if (e.from === null || e.from === undefined) return;
+        if (rolledBack[e.field]) return;
+        merged[e.field] = e.from;
+        rolledBack[e.field] = true;
+      });
 
     return merged;
   }
