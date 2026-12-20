@@ -205,6 +205,17 @@
     return ok;
   }
 
+  /* بعد استعادة نسخة احتياطية أو حذف البيانات تُكتب مفاتيح المحفظة مباشرةً
+     في localStorage، والنسخة الموجودة في الذاكرة تبقى قديمة؛ وأي حفظ بعدها
+     كان يكتب القديم فوق المستعاد. هذه الدالة تُسقط الذاكرة وتُعلم الواجهة. */
+  function refreshFromStorage() {
+    cache = null;
+    lastSavedFingerprints = null;
+    try { getData(); } catch (e) {}
+    try { notify(); } catch (e) {}
+    try { if (typeof render === 'function') render(); } catch (e) {}
+  }
+
   function notify() {
     subscribers.forEach((cb) => {
       try { cb(); } catch (e) { console.error('[Wallet] subscriber error', e); }
@@ -1522,6 +1533,7 @@
     validateImport,
     importData,
     clearAllWallets,
+    refreshFromStorage,
     // UI helpers
     iconSvg,
     ICONS,

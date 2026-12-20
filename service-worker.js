@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.53-walletsync1';
+const SW_VERSION = 'shiftpro-shell-v6.5.54-restore1';
 const APP_SHELL = [
   './',
   './index.html',

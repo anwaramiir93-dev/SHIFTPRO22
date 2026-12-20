@@ -668,7 +668,17 @@
       });
     }
     notify();
+    refreshWalletModule();
     return true;
+  }
+
+  /* المحفظة تحفظ في مفاتيحها الخاصة ولا تشترك في notify()، فنحدّثها صراحةً */
+  function refreshWalletModule() {
+    try {
+      if (global.SPWallet && typeof SPWallet.refreshFromStorage === 'function') {
+        SPWallet.refreshFromStorage();
+      }
+    } catch (e) { console.warn('[Storage] wallet refresh', e); }
   }
 
   function clearAll() {
@@ -682,6 +692,7 @@
     // Re-init defaults
     migrateFromV1();
     notify();
+    refreshWalletModule();
   }
 
   // ---------- Init ----------
