@@ -582,7 +582,7 @@ function setupInstallPrompt() {
     if ('serviceWorker' in navigator) {
       // Skip the browser HTTP cache when checking the worker script so published
       // updates are detected promptly, including on installed PWAs.
-      navigator.serviceWorker.register('service-worker.js?v=6.5.0-no-assistant1', {
+      navigator.serviceWorker.register('service-worker.js?v=6.5.29-build1', {
         updateViaCache: 'none'
       }).then((registration) => {
         registration.update().catch(() => {});
