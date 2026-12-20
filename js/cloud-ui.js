@@ -194,6 +194,7 @@
   }
 
   function open() {
+    applyStaticText();
     const overlay = $('#cloudOverlay');
     const sheet = $('#cloudSheet');
     if (overlay) overlay.classList.add('show');
