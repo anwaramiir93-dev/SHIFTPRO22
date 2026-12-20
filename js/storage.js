@@ -538,7 +538,16 @@
   }
 
   // ---------- Backup / Restore / Clear ----------
+  /* مفاتيح المحفظة الذكية — تُنسخ كما هي داخل النسخة الاحتياطية */
+  const WALLET_KEYS = ['shifpro_wallet_v1', 'shifpro_wallet_rollover_v1'];
+
   function exportAll() {
+    const wallet = {};
+    WALLET_KEYS.forEach((key) => {
+      const raw = localStorage.getItem(key);
+      if (raw != null) wallet[key] = raw;
+    });
+
     return {
       app: 'ShiftPro',
       version: '2.5.1',
@@ -550,7 +559,8 @@
         shifts: getShifts(),
         adjustments: getAdjustments(),
         leaveBalance: getLeaveBalance(),
-        meta: getMeta()
+        meta: getMeta(),
+        wallet: wallet
       }
     };
   }
@@ -565,6 +575,13 @@
     if (Array.isArray(d.adjustments)) writeJSON(K.adjustments, d.adjustments);
     if (d.leaveBalance) writeJSON(K.leaveBalance, d.leaveBalance);
     if (d.meta) writeJSON(K.meta, d.meta);
+    /* المحفظة الذكية: النسخ الاحتياطي القديم لم يكن يحتويها */
+    if (d.wallet && typeof d.wallet === 'object') {
+      Object.keys(d.wallet).forEach((key) => {
+        if (WALLET_KEYS.indexOf(key) === -1) return;
+        try { localStorage.setItem(key, d.wallet[key]); } catch (e) {}
+      });
+    }
     notify();
     return true;
   }
