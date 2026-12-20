@@ -131,7 +131,8 @@
       refresh_token: data.refresh_token,
       expires_at: Date.now() + (Number(data.expires_in || 3600) * 1000) - 60000,
       user_id: (data.user && data.user.id) || data.user_id,
-      email: (data.user && data.user.email) || data.email || state.email
+      email: (data.user && data.user.email) || data.email || state.email,
+      user_metadata: (data.user && data.user.user_metadata) || (session && session.user_metadata) || null
     };
     state.signedIn = true;
     state.userId = session.user_id;
@@ -486,6 +487,10 @@
       email: email,
       password: password,
       /* come back to this exact page after the confirmation link */
+      data: {
+        full_name: (opts && opts.fullName) || undefined,
+        phone: (opts && opts.phone) || undefined
+      },
       options: { emailRedirectTo: global.location.origin + global.location.pathname }
     });
     if (data && data.access_token) {
@@ -508,10 +513,24 @@
     return { signedIn: true };
   }
 
+  /* keep the name the person typed at sign-up as the app's own name */
+  function adoptProfileName() {
+    try {
+      const meta = (session && session.user_metadata) || {};
+      const name = meta.full_name || meta.name;
+      if (!name) return;
+      const S = sp();
+      if (!S) return;
+      const cur = S.getSettings();
+      if (!cur.name) S.saveSettings({ name: String(name) });
+    } catch (e) { /* cosmetic only */ }
+  }
+
   async function afterSignIn() {
     emit();
     try {
       prepareForUser();
+      adoptProfileName();
       await firstSync();
     } catch (e) {
       state.error = e && e.message ? e.message : String(e);

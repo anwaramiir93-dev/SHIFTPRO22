@@ -70,6 +70,17 @@
     </div>
 
     <form id="authForm" novalidate>
+      <div id="authSignupFields" hidden>
+        <label class="auth-field">
+          <span>الاسم</span>
+          <input type="text" id="authName" autocomplete="name" placeholder="اسمك" required>
+        </label>
+        <label class="auth-field">
+          <span>رقم الموبايل (اختياري)</span>
+          <input type="tel" id="authPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr">
+        </label>
+      </div>
+
       <label class="auth-field">
         <span>البريد الإلكتروني</span>
         <input type="email" id="authEmail" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required>

@@ -40,6 +40,10 @@
     if (b) b.classList.toggle('active', mode === 'signup');
     if (submit) submit.textContent = mode === 'signin' ? T('دخول', 'Sign in') : T('إنشاء حساب', 'Create account');
     if (pass) pass.setAttribute('autocomplete', mode === 'signin' ? 'current-password' : 'new-password');
+    const extra = $('#authSignupFields');
+    if (extra) extra.hidden = mode !== 'signup';
+    const nm = $('#authName');
+    if (nm) nm.required = mode === 'signup';
     setError('');
   }
 
@@ -111,7 +115,9 @@
     if (low.indexOf('email not confirmed') !== -1) return T('لازم تأكد بريدك من اللينك اللي بعتناه على الإيميل.', 'Confirm your email from the link we sent you.');
     if (low.indexOf('already registered') !== -1 || low.indexOf('already been registered') !== -1) return T('البريد ده عليه حساب بالفعل. جرّب تدخل.', 'That email already has an account. Try signing in.');
     if (low.indexOf('password should be') !== -1) return T('كلمة المرور ضعيفة، خليها 6 حروف على الأقل.', 'That password is too weak. Use at least 6 characters.');
-    if (low.indexOf('rate limit') !== -1) return T('محاولات كتير في وقت قصير. استنى دقيقة وجرّب تاني.', 'Too many attempts. Wait a minute and try again.');
+    if (low.indexOf('rate limit') !== -1 || low.indexOf('only request this after') !== -1 || low.indexOf('too many') !== -1) {
+      return T('محاولات كتير، استنى دقيقة وجرب تاني.', 'Too many attempts. Wait a minute and try again.');
+    }
     if (low.indexOf('failed to fetch') !== -1 || low.indexOf('network') !== -1) return T('مفيش اتصال بالإنترنت.', 'No internet connection.');
     if (low.indexOf('user not found') !== -1) return T('مفيش حساب بالبريد ده.', 'No account with that email.');
     return msg;
@@ -134,10 +140,22 @@
     if (!email || email.indexOf('@') < 1) { setError(T('اكتب بريد إلكتروني صحيح.', 'Enter a valid email address.')); return; }
     if (password.length < 6) { setError(T('كلمة المرور 6 حروف على الأقل.', 'Password must be at least 6 characters.')); return; }
 
+    let fullName = '';
+    let phone = '';
+    if (state.mode === 'signup') {
+      fullName = (($('#authName') || {}).value || '').trim();
+      phone = (($('#authPhone') || {}).value || '').trim().replace(/[\s-]/g, '');
+      if (fullName.length < 2) { setError(T('اكتب اسمك.', 'Enter your name.')); return; }
+      if (phone && !/^(\+20|0020|0)?1[0-9]{9}$/.test(phone)) {
+        setError(T('رقم الموبايل مش مظبوط. اكتبه زي 01012345678 أو +201012345678.', 'That phone number does not look right. Use 01012345678 or +201012345678.'));
+        return;
+      }
+    }
+
     setBusy(true);
     try {
       if (state.mode === 'signup') {
-        const res = await global.SPCloud.signUp(email, password, { importLocal: importLocal });
+        const res = await global.SPCloud.signUp(email, password, { importLocal: importLocal, fullName: fullName, phone: phone });
         if (res && res.needsEmailConfirm) {
           setError('');
           const foot = $('#authFoot');
@@ -154,6 +172,9 @@
       const raw = (e && e.message) || String(e);
       setError(translateError(raw));
       const low = String(raw).toLowerCase();
+      if (low.indexOf('rate limit') !== -1 || low.indexOf('only request this after') !== -1 || low.indexOf('too many') !== -1) {
+        startCooldown(60);
+      }
       if (low.indexOf('failed to fetch') !== -1 || low.indexOf('network') !== -1) {
         showOffline(T('مفيش اتصال بالسيرفر. تقدر تفتح بيانات الجهاز وتكمل شغل، والمزامنة ترجع لما النت يرجع.',
           'The server is unreachable. You can open this device\'s records and keep working; sync resumes when the connection is back.'));
@@ -161,6 +182,30 @@
     } finally {
       setBusy(false);
     }
+  }
+
+  let cooldownTimer = null;
+  function startCooldown(seconds) {
+    const btn = $('#authSubmit');
+    if (!btn || cooldownTimer) return;
+    let left = seconds;
+    btn.disabled = true;
+    btn.classList.add('loading');
+    const base = btn.textContent;
+    const tick = () => {
+      if (left <= 0) {
+        global.clearInterval(cooldownTimer);
+        cooldownTimer = null;
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btn.textContent = base;
+        return;
+      }
+      btn.textContent = T('استنى ' + left + ' ثانية', 'Wait ' + left + 's');
+      left -= 1;
+    };
+    tick();
+    cooldownTimer = global.setInterval(tick, 1000);
   }
 
   async function forgot() {
