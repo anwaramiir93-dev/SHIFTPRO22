@@ -94,6 +94,8 @@
     renderSalaryPanel(result);
     renderStatsPanel(result, start, end);
     renderLateReport();
+    renderAttendanceDetail(result);
+    renderHoursOvertime();
     renderMonthSalaryTable();
     renderYearReport();
 
@@ -302,6 +304,177 @@
     table.appendChild(tbody);
     wrap.appendChild(table);
     box.appendChild(wrap);
+  }
+
+  // ---------- Panel: الحضور والانصراف (تفصيلي) ----------
+  /* كل يوم مسجّل بوقت الدخول والخروج، مع متوسط الدخول والخروج
+     وعدد أيام التأخير والانصراف المبكر ومجموع دقائقهما. */
+  function renderAttendanceDetail(result) {
+    const body = $('#attendanceDetailBody');
+    if (!body) return;
+    body.innerHTML = '';
+
+    const days = (result.dailyDetails || []).filter((d) => d.entry && d.entry.from);
+    if (!days.length) {
+      body.appendChild(el('p', { class: 'hint' }, [t('attenddetail.none')]));
+      return;
+    }
+
+    const toMin = (hhmm) => {
+      const parts = String(hhmm || '').split(':');
+      if (parts.length < 2) return null;
+      const h = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
+      return h * 60 + m;
+    };
+
+    let lateDays = 0;
+    let earlyDays = 0;
+    let lateMin = 0;
+    let earlyMin = 0;
+    let sumIn = 0;
+    let nIn = 0;
+    let sumOut = 0;
+    let nOut = 0;
+
+    days.forEach((d) => {
+      const lin = toMin(d.entry.from);
+      if (lin !== null) { sumIn += lin; nIn++; }
+      let lout = toMin(d.entry.to);
+      if (lout !== null) {
+        if (lin !== null && lout < lin) lout += 1440;
+        sumOut += lout;
+        nOut++;
+      }
+      const late = Number(d.late) || 0;
+      const early = Number(d.early) || 0;
+      if (late > 0) { lateDays++; lateMin += late; }
+      if (early > 0) { earlyDays++; earlyMin += early; }
+    });
+
+    const hhmm = (mins) => {
+      if (mins === null || !Number.isFinite(mins)) return '—';
+      const m = Math.round(mins) % 1440;
+      return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    };
+
+    const stats = el('div', { style: 'margin-bottom:10px;' }, []);
+    [
+      [t('attenddetail.avg_in'), hhmm(nIn ? sumIn / nIn : null)],
+      [t('attenddetail.avg_out'), hhmm(nOut ? sumOut / nOut : null)],
+      [t('attenddetail.late_days'), String(lateDays)],
+      [t('attenddetail.early_days'), String(earlyDays)],
+      [t('attenddetail.total_late'), String(Math.round(lateMin)) + ' ' + t('attenddetail.min')],
+      [t('attenddetail.total_early'), String(Math.round(earlyMin)) + ' ' + t('attenddetail.min')]
+    ].forEach(([label, value]) => {
+      stats.appendChild(el('div', { class: 'row between mb-1' }, [
+        el('span', { class: 'fs-sm muted' }, [label]),
+        el('strong', { class: 'fs-sm' }, [value])
+      ]));
+    });
+    body.appendChild(stats);
+
+    const wrap = el('div', { class: 'table-wrap' }, []);
+    const table = el('table', { class: 'tbl' }, []);
+    table.appendChild(el('thead', {}, [
+      el('tr', {}, [
+        el('th', {}, [t('attenddetail.date')]),
+        el('th', {}, [t('attenddetail.in')]),
+        el('th', {}, [t('attenddetail.out')]),
+        el('th', {}, [t('attenddetail.hours')]),
+        el('th', {}, [t('attenddetail.late')]),
+        el('th', {}, [t('attenddetail.early')])
+      ])
+    ]));
+
+    const tbody = el('tbody', {}, []);
+    days.forEach((d) => {
+      tbody.appendChild(el('tr', {}, [
+        el('td', {}, [fmtDate(d.date)]),
+        el('td', {}, [d.entry.from || '—']),
+        el('td', {}, [d.entry.to || '—']),
+        el('td', {}, [fmtNum(Number(d.actual) || 0, 1)]),
+        el('td', {}, [Number(d.late) ? String(Math.round(d.late)) : '—']),
+        el('td', {}, [Number(d.early) ? String(Math.round(d.early)) : '—'])
+      ]));
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    body.appendChild(wrap);
+  }
+
+  // ---------- Panel: ساعات العمل والإضافي ----------
+  /* اثنتا عشرة دورة: الساعات الفعلية والإضافي وقيمته، مع الإجمالي. */
+  function renderHoursOvertime() {
+    const body = $('#hoursOvertimeBody');
+    if (!body) return;
+    body.innerHTML = '';
+
+    let rows = [];
+    try {
+      rows = lastPeriods(12);
+    } catch (e) {
+      rows = [];
+    }
+
+    const withData = rows.filter((r) => r.hours > 0 || r.net !== 0);
+    if (!withData.length) {
+      body.appendChild(el('p', { class: 'hint' }, [t('hoursover.none')]));
+      return;
+    }
+
+    let totalHours = 0;
+    let totalOt = 0;
+    let totalOtPay = 0;
+
+    const wrap = el('div', { class: 'table-wrap' }, []);
+    const table = el('table', { class: 'tbl' }, []);
+    table.appendChild(el('thead', {}, [
+      el('tr', {}, [
+        el('th', {}, [t('hoursover.period')]),
+        el('th', {}, [t('hoursover.hours')]),
+        el('th', {}, [t('hoursover.overtime')]),
+        el('th', {}, [t('hoursover.overtime_pay')])
+      ])
+    ]));
+
+    const tbody = el('tbody', {}, []);
+    rows.forEach((r) => {
+      const p = SPCalendar.getPayPeriod(r.start);
+      const res = SPSalary.computeSalary(p.start, p.end);
+      const hours = Number(res.workedHours || res.totalHours) || 0;
+      const ot = Number(res.overtimeHours) || 0;
+      const otPay = Number(res.overtimeValue) || 0;
+
+      totalHours += hours;
+      totalOt += ot;
+      totalOtPay += otPay;
+
+      const label =
+        r.start.getDate() + ' ' + monthName(r.start.getMonth()) +
+        ' — ' + r.end.getDate() + ' ' + monthName(r.end.getMonth()) + ' ' + r.end.getFullYear();
+
+      tbody.appendChild(el('tr', {}, [
+        el('td', {}, [label]),
+        el('td', {}, [fmtNum(hours, 1)]),
+        el('td', {}, [fmtNum(ot, 1)]),
+        el('td', {}, [fmtCurrency(otPay)])
+      ]));
+    });
+    table.appendChild(tbody);
+
+    table.appendChild(el('tfoot', {}, [
+      el('tr', {}, [
+        el('td', {}, [t('hoursover.total')]),
+        el('td', {}, [fmtNum(totalHours, 1)]),
+        el('td', {}, [fmtNum(totalOt, 1)]),
+        el('td', {}, [fmtCurrency(totalOtPay)])
+      ])
+    ]));
+
+    wrap.appendChild(table);
+    body.appendChild(wrap);
   }
 
   // ---------- Panel: التأخير والانصراف المبكر ----------

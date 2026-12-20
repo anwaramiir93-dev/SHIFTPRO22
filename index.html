@@ -13,12 +13,12 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=6.5.38-export1">
-  <link rel="stylesheet" href="css/animations.css?v=6.5.38-export1">
-  <link rel="stylesheet" href="css/ios-style.css?v=6.5.38-export1">
-  <link rel="stylesheet" href="css/law-reader.css?v=6.5.38-export1">
-  <link rel="stylesheet" href="css/wallet.css?v=6.5.38-export1">
-  <link rel="stylesheet" href="css/cloud.css?v=6.5.38-export1">
+  <link rel="stylesheet" href="css/style.css?v=6.5.39-reports2">
+  <link rel="stylesheet" href="css/animations.css?v=6.5.39-reports2">
+  <link rel="stylesheet" href="css/ios-style.css?v=6.5.39-reports2">
+  <link rel="stylesheet" href="css/law-reader.css?v=6.5.39-reports2">
+  <link rel="stylesheet" href="css/wallet.css?v=6.5.39-reports2">
+  <link rel="stylesheet" href="css/cloud.css?v=6.5.39-reports2">
   <!-- Arabic-first typography: Cairo (Arabic) + IBM Plex Sans Arabic as fallback.
        We preconnect to Google Fonts only if the network is available; the font
        stack in CSS falls back to system fonts gracefully when offline. -->
@@ -26,9 +26,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
   <!-- i18n: العربية + الإنجليزية (يتحمّل قبل أي موديول آخر) -->
-  <script src="locales/ar.js?v=6.5.38-export1"></script>
-  <script src="locales/en.js?v=6.5.38-export1"></script>
-  <script src="locales/index.js?v=6.5.38-export1"></script>
+  <script src="locales/ar.js?v=6.5.39-reports2"></script>
+  <script src="locales/en.js?v=6.5.39-reports2"></script>
+  <script src="locales/index.js?v=6.5.39-reports2"></script>
 </head>
 <body>
 
@@ -454,6 +454,10 @@
     <section class="report-disclosure"><button class="report-disclosure-trigger" type="button" aria-expanded="false" data-report-panel="stats"><span class="report-disclosure-leading"><span class="ios-icon-box"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"></path></svg></span><span><strong data-i18n="reports.stats_section">الإحصائيات</strong><small data-i18n="reports.stats_section_sub">مؤشرات إضافية عن الفترة</small></span></span><svg class="report-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"></path></svg></button><div class="report-disclosure-content" id="reportPanel-stats" hidden><div id="statsPanelBody"></div></div></section>
     <!-- 10) Year report -->
     <section class="report-disclosure"><button class="report-disclosure-trigger" type="button" aria-expanded="false" data-report-panel="year"><span class="report-disclosure-leading"><span class="ios-icon-box"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8 3.5v3M16 3.5v3"></path></svg></span><span><strong data-i18n="reports.year_section">التقرير السنوي</strong><small data-i18n="reports.year_section_sub">اثنتا عشرة دورة صرف مع الإجمالي</small></span></span><svg class="report-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"></path></svg></button><div class="report-disclosure-content" id="reportPanel-year" hidden><div id="yearReportBody"></div></div></section>
+    <!-- 11) Attendance and departure -->
+    <section class="report-disclosure"><button class="report-disclosure-trigger" type="button" aria-expanded="false" data-report-panel="attenddetail"><span class="report-disclosure-leading"><span class="ios-icon-box"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"></path></svg></span><span><strong data-i18n="reports.attenddetail_section">الحضور والانصراف</strong><small data-i18n="reports.attenddetail_section_sub">وقت الدخول والخروج لكل يوم مسجّل</small></span></span><svg class="report-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"></path></svg></button><div class="report-disclosure-content" id="reportPanel-attenddetail" hidden><div id="attendanceDetailBody"></div></div></section>
+    <!-- 12) Hours and overtime -->
+    <section class="report-disclosure"><button class="report-disclosure-trigger" type="button" aria-expanded="false" data-report-panel="hoursover"><span class="report-disclosure-leading"><span class="ios-icon-box"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"></path><circle cx="12" cy="12" r="8.5"></circle></svg></span><span><strong data-i18n="reports.hoursover_section">ساعات العمل والإضافي</strong><small data-i18n="reports.hoursover_section_sub">لكل دورة صرف مع الإجمالي</small></span></span><svg class="report-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"></path></svg></button><div class="report-disclosure-content" id="reportPanel-hoursover" hidden><div id="hoursOvertimeBody"></div></div></section>
     <!-- 9) Late and early -->
     <section class="report-disclosure"><button class="report-disclosure-trigger" type="button" aria-expanded="false" data-report-panel="late"><span class="report-disclosure-leading"><span class="ios-icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span><span><strong data-i18n="reports.late_section">التأخير والانصراف المبكر</strong><small data-i18n="reports.late_section_sub">إجمالي الدقائق لكل دورة صرف</small></span></span><svg class="report-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"></path></svg></button><div class="report-disclosure-content" id="reportPanel-late" hidden><div id="lateReportBody"></div></div></section>
     <!-- 8) Month comparison -->
@@ -1308,60 +1312,60 @@
 </div>
 
 <!-- ============ SCRIPTS ============ -->
-<script src="js/utils.js?v=6.5.38-export1"></script>
-<script src="js/storage.js?v=6.5.38-export1"></script>
-<script src="js/cloud-config.js?v=6.5.38-export1"></script>
-<script src="js/cloud.js?v=6.5.38-export1"></script>
-<script src="js/clock.js?v=6.5.38-export1"></script>
-<script src="js/official-holidays.js?v=6.5.38-export1"></script>
-<script src="js/leaves.js?v=6.5.38-export1"></script>
-<script src="js/shift-templates.js?v=6.5.38-export1"></script>
-<script src="js/undo-redo.js?v=6.5.38-export1"></script>
-<script src="js/smart-notifications.js?v=6.5.38-export1"></script>
-<script src="js/pdf-export.js?v=6.5.38-export1"></script>
-<script src="js/charts.js?v=6.5.38-export1"></script>
-<script src="js/backup.js?v=6.5.38-export1"></script>
-<script src="js/app-lock.js?v=6.5.38-export1"></script>
-<script src="js/storage-hybrid.js?v=6.5.38-export1"></script>
-<script src="js/ux-enhancements.js?v=6.5.38-export1"></script>
-<script src="js/ical-export.js?v=6.5.38-export1"></script>
-<script src="js/calendar.js?v=6.5.38-export1"></script>
-<script src="js/attendance.js?v=6.5.38-export1"></script>
-<script src="js/salary.js?v=6.5.38-export1"></script>
-<script src="js/reports.js?v=6.5.38-export1"></script>
-<script src="js/settings.js?v=6.5.38-export1"></script>
-<script src="js/cloud-ui.js?v=6.5.38-export1"></script>
-<script src="js/auth-gate.js?v=6.5.38-export1"></script>
-<script src="js/welcome-messages.js?v=6.5.38-export1"></script>
+<script src="js/utils.js?v=6.5.39-reports2"></script>
+<script src="js/storage.js?v=6.5.39-reports2"></script>
+<script src="js/cloud-config.js?v=6.5.39-reports2"></script>
+<script src="js/cloud.js?v=6.5.39-reports2"></script>
+<script src="js/clock.js?v=6.5.39-reports2"></script>
+<script src="js/official-holidays.js?v=6.5.39-reports2"></script>
+<script src="js/leaves.js?v=6.5.39-reports2"></script>
+<script src="js/shift-templates.js?v=6.5.39-reports2"></script>
+<script src="js/undo-redo.js?v=6.5.39-reports2"></script>
+<script src="js/smart-notifications.js?v=6.5.39-reports2"></script>
+<script src="js/pdf-export.js?v=6.5.39-reports2"></script>
+<script src="js/charts.js?v=6.5.39-reports2"></script>
+<script src="js/backup.js?v=6.5.39-reports2"></script>
+<script src="js/app-lock.js?v=6.5.39-reports2"></script>
+<script src="js/storage-hybrid.js?v=6.5.39-reports2"></script>
+<script src="js/ux-enhancements.js?v=6.5.39-reports2"></script>
+<script src="js/ical-export.js?v=6.5.39-reports2"></script>
+<script src="js/calendar.js?v=6.5.39-reports2"></script>
+<script src="js/attendance.js?v=6.5.39-reports2"></script>
+<script src="js/salary.js?v=6.5.39-reports2"></script>
+<script src="js/reports.js?v=6.5.39-reports2"></script>
+<script src="js/settings.js?v=6.5.39-reports2"></script>
+<script src="js/cloud-ui.js?v=6.5.39-reports2"></script>
+<script src="js/auth-gate.js?v=6.5.39-reports2"></script>
+<script src="js/welcome-messages.js?v=6.5.39-reports2"></script>
 
 <!-- ============ EGYPTIAN LABOR LAW DATASET ============
      Order matters: law-data.js initializes window.__LAW__, then
      book files push into it. Loaded BEFORE js/law-reader.js.
      These data files are required for the law-reader tab and are
      isolated from SHIFTPRO's own storage (SPStorage / IndexedDB). -->
-<script src="js/data/law-data.js?v=6.5.38-export1"></script>
-<script src="js/data/book-1-chapter-1.js?v=6.5.38-export1"></script>
-<script src="js/data/book-1-chapter-2.js?v=6.5.38-export1"></script>
-<script src="js/data/book-2-chapter-1.js?v=6.5.38-export1"></script>
-<script src="js/data/book-2-chapter-2.js?v=6.5.38-export1"></script>
-<script src="js/data/book-2-chapter-3.js?v=6.5.38-export1"></script>
-<script src="js/data/book-3-chapter-1.js?v=6.5.38-export1"></script>
-<script src="js/data/book-3-chapter-2.js?v=6.5.38-export1"></script>
-<script src="js/data/book-3-chapter-3.js?v=6.5.38-export1"></script>
-<script src="js/data/book-4-articles.js?v=6.5.38-export1"></script>
-<script src="js/data/book-4-chapter-1.js?v=6.5.38-export1"></script>
-<script src="js/data/book-4-chapter-2.js?v=6.5.38-export1"></script>
-<script src="js/data/book-4-chapter-3.js?v=6.5.38-export1"></script>
-<script src="js/data/book-4-chapter-4.js?v=6.5.38-export1"></script>
-<script src="js/data/book-4-chapter-5.js?v=6.5.38-export1"></script>
-<script src="js/data/book-5-chapter-1.js?v=6.5.38-export1"></script>
-<script src="js/data/book-5-chapter-2.js?v=6.5.38-export1"></script>
+<script src="js/data/law-data.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-1-chapter-1.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-1-chapter-2.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-2-chapter-1.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-2-chapter-2.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-2-chapter-3.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-3-chapter-1.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-3-chapter-2.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-3-chapter-3.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-4-articles.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-4-chapter-1.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-4-chapter-2.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-4-chapter-3.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-4-chapter-4.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-4-chapter-5.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-5-chapter-1.js?v=6.5.39-reports2"></script>
+<script src="js/data/book-5-chapter-2.js?v=6.5.39-reports2"></script>
 
 <!-- Law reader module: consumes window.__LAW__ and exposes
      window.SPLaw. Activated only when the user opens the law tab
      via the More page card. Does not interfere with SHIFTPRO
      attendance/salary/calendar/reports/settings. -->
-<script src="js/law-reader.js?v=6.5.38-export1"></script>
+<script src="js/law-reader.js?v=6.5.39-reports2"></script>
 
 <!-- ============ SMART WALLET MODULES ============
      Order matters: wallet.js (core) → wallet-forms.js (modals) →
@@ -1369,10 +1373,10 @@
      expose window.SPWallet* and are initialized by js/app.js via
      safeInit('wallet', () => SPWallet.init()). The wallet page is
      activated from the More page card (id="moreWalletBtn"). -->
-<script src="js/wallet.js?v=6.5.38-export1"></script>
-<script src="js/wallet-forms.js?v=6.5.38-export1"></script>
-<script src="js/wallet-reports.js?v=6.5.38-export1"></script>
+<script src="js/wallet.js?v=6.5.39-reports2"></script>
+<script src="js/wallet-forms.js?v=6.5.39-reports2"></script>
+<script src="js/wallet-reports.js?v=6.5.39-reports2"></script>
 
-<script src="js/app.js?v=6.5.38-export1"></script>
+<script src="js/app.js?v=6.5.39-reports2"></script>
 </body>
 </html>
