@@ -67,45 +67,6 @@
     const i = order.indexOf(s.theme || 'auto');
     const next = order[(i + 1) % order.length];
 
-    /* سجل تعديلات الراتب: كل فرق بين المحفوظ والجديد يُسجَّل بتاريخه
-       وبفترة الصرف التي يقع فيها، فلا يضيع أثر أي تعديل على الأرقام. */
-    const LOG_FIELDS = [
-      'salary', 'hourlyRate', 'monthlyHours', 'shiftHours', 'payMode',
-      'overtimeEnabled', 'overtimeRate', 'overtimeAfterHours', 'holidayRate',
-      'deductAbsence', 'deductLate', 'lateGraceMinutes', 'cycleDay'
-    ];
-
-    const changes = [];
-
-    LOG_FIELDS.forEach((f) => {
-      const before = prevSettings[f];
-      const after = s[f];
-      const b = before === undefined || before === null ? '' : String(before);
-      const a = after === undefined || after === null ? '' : String(after);
-      if (b !== a) {
-        changes.push({
-          field: f,
-          from: before === undefined ? null : before,
-          to: after === undefined ? null : after
-        });
-      }
-    });
-
-    if (changes.length && storage.addSalaryLog) {
-      let periodStart = null;
-      let periodEnd = null;
-      try {
-        const p = SPCalendar.getPayPeriod(new Date());
-        periodStart = fmtDate(p.start);
-        periodEnd = fmtDate(p.end);
-      } catch (e) {}
-      changes.forEach((c) => {
-        c.periodStart = periodStart;
-        c.periodEnd = periodEnd;
-      });
-      storage.addSalaryLog(changes);
-    }
-
     if (window.SPUndoRedo) SPUndoRedo.pushUndo("save settings");
 
 
@@ -382,6 +343,45 @@
       fontSize:
         ($('#inpFontSize') ? $('#inpFontSize').value : (storage.getSettings().fontSize || 'medium'))
     };
+
+    /* سجل تعديلات الراتب: كل فرق بين المحفوظ والجديد يُسجَّل بتاريخه
+       وبفترة الصرف التي يقع فيها، فلا يضيع أثر أي تعديل على الأرقام. */
+    const LOG_FIELDS = [
+      'salary', 'hourlyRate', 'monthlyHours', 'shiftHours', 'payMode',
+      'overtimeEnabled', 'overtimeRate', 'overtimeAfterHours', 'holidayRate',
+      'deductAbsence', 'deductLate', 'lateGraceMinutes', 'cycleDay'
+    ];
+
+    const changes = [];
+
+    LOG_FIELDS.forEach((f) => {
+      const before = prevSettings[f];
+      const after = s[f];
+      const b = before === undefined || before === null ? '' : String(before);
+      const a = after === undefined || after === null ? '' : String(after);
+      if (b !== a) {
+        changes.push({
+          field: f,
+          from: before === undefined ? null : before,
+          to: after === undefined ? null : after
+        });
+      }
+    });
+
+    if (changes.length && storage.addSalaryLog) {
+      let periodStart = null;
+      let periodEnd = null;
+      try {
+        const p = SPCalendar.getPayPeriod(new Date());
+        periodStart = fmtDate(p.start);
+        periodEnd = fmtDate(p.end);
+      } catch (e) {}
+      changes.forEach((c) => {
+        c.periodStart = periodStart;
+        c.periodEnd = periodEnd;
+      });
+      storage.addSalaryLog(changes);
+    }
 
     if (window.SPUndoRedo) SPUndoRedo.pushUndo("save settings");
 

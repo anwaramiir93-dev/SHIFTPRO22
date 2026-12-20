@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.25-salarylog1';
+const SW_VERSION = 'shiftpro-shell-v6.5.26-salarylog2';
 const APP_SHELL = [
   './',
   './index.html',
