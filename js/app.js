@@ -309,6 +309,27 @@
     $('#searchInput').value = '';
     $('#searchResults').innerHTML = '';
   }
+  function searchSectionTitle(text) {
+    return el('div', { class: 'fs-sm fw-bold muted', style: 'margin:14px 2px 6px;' }, [text]);
+  }
+
+  function adjTypeLabel(type) {
+    return type === 'bonus' ? t('adj.type_bonus')
+      : type === 'allowance' ? t('adj.type_allowance')
+        : type === 'deduction' ? t('adj.type_deduction')
+          : t('adj.type_advance');
+  }
+
+  function flashSearchTarget(node) {
+    if (!node) return;
+    try {
+      node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const old = node.style.boxShadow;
+      node.style.transition = 'box-shadow .3s';
+      node.style.boxShadow = '0 0 0 3px var(--accent)';
+      setTimeout(() => { node.style.boxShadow = old || ''; }, 1600);
+    } catch (e) {}
+  }
 
   function performSearch(query, statusFilter) {
     const results = $('#searchResults');
@@ -319,7 +340,7 @@
     const q = (query || '').trim().toLowerCase();
     const items = Array.from(all).sort().reverse();
 
-    const filtered = items.filter((dstr) => {
+    const dayRows = items.filter((dstr) => {
       const entry = att[dstr];
       const code = sched[dstr];
       // Status filter
@@ -337,15 +358,37 @@
         if (!haystack.includes(q)) return false;
       }
       return true;
-    }).slice(0, 60);
+    }).slice(0, 40);
 
-    if (filtered.length === 0) {
+    /* البنود المالية وسجل الراتب: البحث في السجلات لا في الأيام فقط.
+       تُعرض فقط عند الكتابة، لأن شرائح الحالة تخص الأيام. */
+    const adjMatches = [];
+    const logMatches = [];
+    if (q && !statusFilter) {
+      (storage.getAdjustments() || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach((a) => {
+        const label = adjTypeLabel(a.type);
+        const hay = `${a.date} ${label} ${a.reason || ''} ${a.amount}`.toLowerCase();
+        if (hay.includes(q)) adjMatches.push(a);
+      });
+      (storage.getSalaryLog ? storage.getSalaryLog() : []).slice().reverse().forEach((row) => {
+        const fieldLabel = t('salarylog.f.' + row.field) || row.field;
+        const hay = `${row.field} ${fieldLabel} ${row.from} ${row.to} ${String(row.ts).slice(0, 10)}`.toLowerCase();
+        if (hay.includes(q)) logMatches.push(row);
+      });
+    }
+
+    if (!dayRows.length && !adjMatches.length && !logMatches.length) {
       results.appendChild(el('div', { class: 'empty-state' }, [
         el('div', { class: 't2' }, [t('search.no_results')])
       ]));
       return;
     }
-    filtered.forEach((dstr) => {
+
+    if (dayRows.length) {
+      results.appendChild(searchSectionTitle(t('search.sec_days')));
+    }
+
+    dayRows.forEach((dstr) => {
       const date = parseDate(dstr);
       const entry = att[dstr];
       const code = sched[dstr];
@@ -379,6 +422,55 @@
       });
       results.appendChild(row);
     });
+
+    if (adjMatches.length) {
+      results.appendChild(searchSectionTitle(t('search.sec_money')));
+      adjMatches.slice(0, 12).forEach((a) => {
+        const date = parseDate(a.date);
+        const row = el('button', {
+          class: 'item',
+          style: 'display:flex;width:100%;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:6px;text-align:start;cursor:pointer;font-family:inherit;color:var(--text);'
+        });
+        const left = el('div', { style: 'flex:1;' }, []);
+        left.appendChild(el('div', { class: 'fs-md fw-bold' }, [
+          `${adjTypeLabel(a.type)} • ${fmtCurrency(Number(a.amount) || 0)}`
+        ]));
+        left.appendChild(el('div', { class: 'fs-sm muted' }, [
+          `${SPi18n ? SPi18n.formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' }) : a.date}${a.reason ? ' • ' + a.reason : ''}`
+        ]));
+        row.appendChild(left);
+        row.addEventListener('click', () => {
+          closeSearch();
+          goToTab('salary');
+          setTimeout(() => flashSearchTarget(document.getElementById('adjustmentStatement')), 400);
+        });
+        results.appendChild(row);
+      });
+    }
+
+    if (logMatches.length) {
+      results.appendChild(searchSectionTitle(t('search.sec_salary')));
+      logMatches.slice(0, 12).forEach((row0) => {
+        const fieldLabel = t('salarylog.f.' + row0.field) || row0.field;
+        const fmtVal = (v) => (v === null || v === undefined || v === '' ? '—' : String(v));
+        const row = el('button', {
+          class: 'item',
+          style: 'display:flex;width:100%;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:6px;text-align:start;cursor:pointer;font-family:inherit;color:var(--text);'
+        });
+        const left = el('div', { style: 'flex:1;' }, []);
+        left.appendChild(el('div', { class: 'fs-md fw-bold' }, [fieldLabel]));
+        left.appendChild(el('div', { class: 'fs-sm muted' }, [
+          `${t('salarylog.change', { from: fmtVal(row0.from), to: fmtVal(row0.to) })} • ${String(row0.ts).slice(0, 10)}`
+        ]));
+        row.appendChild(left);
+        row.addEventListener('click', () => {
+          closeSearch();
+          if (window.SPSettings) SPSettings.openSettingsSheet('salarySettings');
+          setTimeout(() => flashSearchTarget(document.getElementById('salaryLogList')), 400);
+        });
+        results.appendChild(row);
+      });
+    }
   }
 
   // ---------- Notifications (local, scheduled via setTimeout) ----------
@@ -582,7 +674,7 @@ function setupInstallPrompt() {
     if ('serviceWorker' in navigator) {
       // Skip the browser HTTP cache when checking the worker script so published
       // updates are detected promptly, including on installed PWAs.
-      navigator.serviceWorker.register('service-worker.js?v=6.5.40-charts1', {
+      navigator.serviceWorker.register('service-worker.js?v=6.5.41-search1', {
         updateViaCache: 'none'
       }).then((registration) => {
         registration.update().catch(() => {});
@@ -800,6 +892,13 @@ function setupInstallPrompt() {
 
     // Handle keyboard: ESC closes any open sheet
     document.addEventListener('keydown', (e) => {
+      // Ctrl/Cmd+K: بحث سريع من أي صفحة
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if ($('#searchSheet').classList.contains('show')) closeSearch();
+        else openSearch();
+        return;
+      }
       if (e.key === 'Escape') {
         document.querySelectorAll('.sheet.show').forEach((s) => s.classList.remove('show'));
         document.querySelectorAll('.sheet-overlay.show').forEach((o) => o.classList.remove('show'));

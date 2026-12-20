@@ -401,6 +401,8 @@
     'export.ics': 'iCal (.ics)',
     'export.print': 'Print',
     'export.download': 'Download',
+    'pdf.failed': 'PDF export failed: {msg}',
+    'pdf.no_record': 'There is no record for this day to export a receipt from',
 
     // ====== Settings ======
     'settings.title': 'Personal & Work Details',
@@ -805,8 +807,11 @@
     // ====== Sheet: Search ======
     'search.title': 'Search',
     'search.sub': 'Search days, records and notes',
-    'search.placeholder': 'Search by date, status or note...',
+    'search.placeholder': 'Search by date, status, note or amount...',
     'search.no_results': 'No results',
+    'search.sec_days': 'Days',
+    'search.sec_money': 'Bonuses and deductions',
+    'search.sec_salary': 'Salary change log',
 
     // ====== Leaves ======
     'leave.title': 'Leaves',

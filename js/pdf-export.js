@@ -304,7 +304,7 @@
     } catch (e) {
       console.error('[PDF] export error', e);
       if (global.SPUtils && SPUtils.toast) {
-        SPUtils.toast('فشل تصدير PDF: ' + e.message, 'error');
+        SPUtils.toast(t('pdf.failed', { msg: e.message }), 'error');
       }
       return { ok: false, error: e.message };
     } finally {
@@ -324,7 +324,7 @@
     const dstr = (typeof date === 'string') ? date : SPUtils.fmtDate(date);
     const entry = SPStorage.getEntry(dstr);
     if (!entry) {
-      if (global.SPUtils && SPUtils.toast) SPUtils.toast('لا يوجد سجل لهذا اليوم', 'warning');
+      if (global.SPUtils && SPUtils.toast) SPUtils.toast(t('pdf.no_record'), 'warning');
       return { ok: false, error: 'no entry' };
     }
     const settings = SPStorage.getSettings();

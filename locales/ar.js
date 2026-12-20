@@ -401,6 +401,8 @@
     'export.ics': 'iCal (.ics)',
     'export.print': 'طباعة',
     'export.download': 'تحميل',
+    'pdf.failed': 'فشل تصدير PDF: {msg}',
+    'pdf.no_record': 'لا يوجد سجل لهذا اليوم لتصدير إيصال منه',
 
     // ====== الإعدادات ======
     'settings.title': 'البيانات الشخصية والوظيفية',
@@ -807,8 +809,11 @@
     // ====== ورقة: البحث ======
     'search.title': 'البحث',
     'search.sub': 'ابحث في الأيام والسجلات والملاحظات',
-    'search.placeholder': 'ابحث بتاريخ أو حالة أو ملاحظة...',
+    'search.placeholder': 'ابحث بتاريخ أو حالة أو ملاحظة أو مبلغ...',
     'search.no_results': 'لا توجد نتائج',
+    'search.sec_days': 'الأيام',
+    'search.sec_money': 'المكافآت والخصومات',
+    'search.sec_salary': 'سجل تعديلات الراتب',
 
     // ====== الإجازات ======
     'leave.title': 'الإجازات',
