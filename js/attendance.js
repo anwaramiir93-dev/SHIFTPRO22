@@ -232,6 +232,23 @@
         ) / 3600000;
 
       if (diff <= 0) {
+        /* وردية ليلية بنفس التاريخ: الانصراف بعد منتصف الليل.
+           الشاشة كانت تعرض 8 ساعات والراتب يحسب 12 (ساعات الوردية)،
+           فنكمّل اليوم هنا بدل إرجاع صفر. */
+        if (
+          entry.fromDate === entry.toDate &&
+          entry.to < entry.from
+        ) {
+          const wrapped =
+            (
+              end.getTime() + 24 * 3600000 - start.getTime()
+            ) / 3600000;
+
+          if (wrapped > 0) {
+            return Math.round(wrapped * 100) / 100;
+          }
+        }
+
         return 0;
       }
 
