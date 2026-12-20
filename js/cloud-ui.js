@@ -20,7 +20,8 @@
   }
   function T(ar, en) { return isEN() ? en : ar; }
 
-  const state = { mode: 'signin', busy: false };
+  const state = { mode: 'signin', busy: false, prompted: false };
+  const LS_PROMPTED = 'shiftpro.cloud.prompted';
 
   /* static texts, in the language the app is showing right now */
   function applyStaticText() {
@@ -39,6 +40,13 @@
     set('#cloudSyncBtn', en ? 'Sync now' : 'مزامنة الآن');
     set('#cloudSignOutBtn', en ? 'Sign out' : 'تسجيل الخروج');
     set('#closeCloudBtn', en ? 'Close' : 'إغلاق');
+    set('#cloudSkipBtn', en ? 'Use without an account' : 'استخدم من غير حساب');
+    const hb = $('#accountQuickBtn');
+    if (hb) {
+      const label = en ? 'Account and sync' : 'الحساب والمزامنة';
+      hb.setAttribute('aria-label', label);
+      hb.setAttribute('title', label);
+    }
     const label = $('#moreCloudBtn .label');
     if (label) label.textContent = en ? 'Account & sync' : 'الحساب والمزامنة';
     const btn = $('#cloudSubmitBtn');
@@ -69,8 +77,23 @@
     setMsg('');
   }
 
+  function paintHeader(s) {
+    const label = $('#accountQuickLabel');
+    const btn = $('#accountQuickBtn');
+    if (!label) return;
+    if (s && s.signedIn) {
+      const short = String(s.email || '').split('@')[0] || T('حسابي', 'Account');
+      label.textContent = short;
+      if (btn) btn.classList.add('signed-in');
+    } else {
+      label.textContent = T('دخول', 'Sign in');
+      if (btn) btn.classList.remove('signed-in');
+    }
+  }
+
   function render() {
     const s = (global.SPCloud && global.SPCloud.status()) || {};
+    paintHeader(s);
     const out = $('#cloudSignedOut');
     const inn = $('#cloudSignedIn');
     if (!out || !inn) return;
@@ -196,7 +219,18 @@
     }
   }
 
-  function open() {
+  function markPrompted() {
+    state.prompted = true;
+    try { global.localStorage.setItem(LS_PROMPTED, '1'); } catch (e) {}
+  }
+
+  function skip() {
+    markPrompted();
+    close();
+  }
+
+  function open(opts) {
+    if (opts && opts.prompt) state.prompted = true;
     applyStaticText();
     const overlay = $('#cloudOverlay');
     const sheet = $('#cloudSheet');
@@ -225,14 +259,30 @@
     on('#cloudSubmitBtn', 'click', submit);
     on('#cloudSyncBtn', 'click', syncNow);
     on('#cloudSignOutBtn', 'click', signOut);
-    on('#closeCloudBtn', 'click', close);
+    on('#closeCloudBtn', 'click', () => { markPrompted(); close(); });
+    on('#cloudSkipBtn', 'click', skip);
+    on('#accountQuickBtn', 'click', () => open());
     on('#cloudOverlay', 'click', close);
     on('#cloudPassword', 'keydown', (e) => { if (e.key === 'Enter') submit(); });
 
     applyStaticText();
-    if (global.SPCloud) global.SPCloud.subscribe(render);
+    if (global.SPCloud) {
+      global.SPCloud.subscribe((s) => {
+        if (s && s.signedIn) markPrompted();
+        render();
+      });
+    }
     if (global.SPi18n && global.SPi18n.subscribe) global.SPi18n.subscribe(applyStaticText);
     render();
+
+    /* first run for a signed-out person: offer an account once, never nag */
+    try {
+      const already = global.localStorage.getItem(LS_PROMPTED);
+      const st = global.SPCloud && global.SPCloud.status();
+      if (st && st.configured && !st.signedIn && !already) {
+        global.setTimeout(() => { if (!(global.SPCloud.status() || {}).signedIn) open({ prompt: true }); }, 1400);
+      }
+    } catch (e) {}
   }
 
   global.SPCloudUI = { init, open, close, render };

@@ -62,6 +62,10 @@
     <span class="name" id="workerName">—</span>
   </div>
   <div class="actions">
+    <button class="icon-btn account-btn" id="accountQuickBtn" type="button" aria-label="الحساب والمزامنة" title="الحساب والمزامنة">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg>
+      <span class="account-btn-label" id="accountQuickLabel">دخول</span>
+    </button>
     <button class="icon-btn" id="searchBtn" data-i18n-aria="header.search_aria" aria-label="بحث" title="بحث">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
     </button>
@@ -1065,7 +1069,8 @@
   </div>
 
   <p class="cloud-msg" id="cloudMsg" role="status" aria-live="polite"></p>
-  <button class="btn ghost block sm mt-3" id="closeCloudBtn" type="button">إغلاق</button>
+  <button class="btn ghost block sm mt-3" id="cloudSkipBtn" type="button">استخدم من غير حساب</button>
+  <button class="btn ghost block sm mt-2" id="closeCloudBtn" type="button">إغلاق</button>
 </div>
 
 <!-- ============ SHEET: ABOUT ============ -->
