@@ -1011,6 +1011,7 @@
       storage.getSettings();
 
     try { renderArrears(); } catch (e) {}
+    try { renderAdjustmentStatement(); } catch (e) {}
 
     // صف "أيام إجازة رسمية" يظهر فقط عند تفعيل الاعتبار التلقائي
     const holidayRow = document.getElementById('pHolidayRow');
@@ -1169,6 +1170,83 @@
     SPStorage.setPeriodLock(key, !locked);
     renderLock();
     toast(locked ? t('lock.opened') : t('lock.closed'), 'success');
+  }
+
+  /* ---------- كشف السلف والخصومات والمكافآت ----------
+     كل البنود المسجّلة في التطبيق، بإجمالي كل نوع وصافيها،
+     لا الفترة المعروضة فقط. */
+  function renderAdjustmentStatement() {
+    const box = document.getElementById('adjustmentStatement');
+    if (!box) return;
+    box.innerHTML = '';
+
+    const all = (storage.getAdjustments() || []).slice().sort((a, b) =>
+      String(b.date).localeCompare(String(a.date))
+    );
+
+    if (!all.length) {
+      box.appendChild(el('p', { class: 'hint' }, [t('adjstmt.none')]));
+      return;
+    }
+
+    const totals = { bonus: 0, allowance: 0, deduction: 0, advance: 0 };
+
+    all.forEach((a) => {
+      const k = totals[a.type] === undefined ? null : a.type;
+      if (k) totals[k] += Number(a.amount) || 0;
+    });
+
+    const typeLabel = (type) =>
+      type === 'bonus'
+        ? t('adj.type_bonus')
+        : type === 'allowance'
+          ? t('adj.type_allowance')
+          : type === 'deduction'
+            ? t('adj.type_deduction')
+            : t('adj.type_advance');
+
+    const summary = el('div', { style: 'margin-bottom:8px;' }, []);
+    [
+      ['bonus', 'adjstmt.total_bonus', 'success'],
+      ['allowance', 'adjstmt.total_allowance', 'success'],
+      ['deduction', 'adjstmt.total_deduction', 'danger'],
+      ['advance', 'adjstmt.total_advance', 'danger']
+    ].forEach(([key, labelKey, cls]) => {
+      summary.appendChild(
+        el('div', { class: 'row between mb-1' }, [
+          el('span', { class: 'fs-sm muted' }, [t(labelKey)]),
+          el('strong', { class: cls + ' fs-sm' }, [fmtSalaryCurrency(totals[key])])
+        ])
+      );
+    });
+
+    const net = totals.bonus + totals.allowance - totals.deduction - totals.advance;
+    summary.appendChild(
+      el('div', { class: 'row between' }, [
+        el('span', { class: 'fw-bold fs-sm' }, [t('adjstmt.net')]),
+        el('strong', { class: net >= 0 ? 'success' : 'danger' }, [
+          (net >= 0 ? '+ ' : '− ') + fmtSalaryCurrency(Math.abs(net))
+        ])
+      ])
+    );
+    box.appendChild(summary);
+
+    const list = el('div', { class: 'salary-log', style: 'margin-top:8px;' }, []);
+    all.slice(0, 120).forEach((a) => {
+      const positive = a.type === 'bonus' || a.type === 'allowance';
+      list.appendChild(
+        el('div', { class: 'salary-log-row' }, [
+          el('span', { class: 'salary-log-when' }, [fmtDate(parseDate(a.date))]),
+          el('span', { class: 'salary-log-what' }, [
+            typeLabel(a.type) + (a.reason ? ' — ' + a.reason : '')
+          ]),
+          el('strong', { class: positive ? 'success' : 'danger' }, [
+            (positive ? '+ ' : '− ') + fmtSalaryCurrency(Number(a.amount) || 0)
+          ])
+        ])
+      );
+    });
+    box.appendChild(list);
   }
 
   function renderAdjustments(
