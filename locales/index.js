@@ -33,11 +33,8 @@
       const v = localStorage.getItem(STORAGE_KEY);
       if (v && SUPPORTED.indexOf(v) >= 0) return v;
     } catch (e) {}
-    // افحص لغة المتصفح كمقياس أخير
-    try {
-      const nav = (navigator.language || 'ar').toLowerCase();
-      if (nav.indexOf('en') === 0) return 'en';
-    } catch (e) {}
+    // التطبيق عربي أولًا: الزائر الجديد يبدأ بالعربية،
+    // وتغيير اللغة يُحفظ ويُحترم بعد كده
     return DEFAULT_LOCALE;
   }
 

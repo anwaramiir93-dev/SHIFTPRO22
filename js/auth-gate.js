@@ -73,9 +73,22 @@
     } catch (e) {}
   }
 
+  /* the welcome tour must never cover the sign-in page */
+  function dropTour() {
+    try {
+      const nodes = global.document.querySelectorAll('.onboarding-overlay');
+      for (let i = 0; i < nodes.length; i++) nodes[i].remove();
+    } catch (e) {}
+  }
+
   function visible(show) {
     const gate = $('#authGate');
     if (!gate) return;
+    if (show) {
+      dropTour();
+      global.setTimeout(dropTour, 600);
+      global.setTimeout(dropTour, 1800);
+    }
     const wasHidden = gate.hidden;
     gate.hidden = !show;
     global.document.documentElement.classList.toggle('auth-locked', !!show);
