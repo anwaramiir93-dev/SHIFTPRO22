@@ -4,7 +4,7 @@
    - runtime: network-first for navigations, cache-first for static assets
    - cleanup: drop old caches on activate
 */
-const SW_VERSION = 'shiftpro-shell-v6.5.12-signup1-audit1';
+const SW_VERSION = 'shiftpro-shell-v6.5.13-signup1-audit1c';
 const APP_SHELL = [
   './',
   './index.html',
