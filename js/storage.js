@@ -32,7 +32,8 @@
     adjustments: 'shifpro_adjustments_v2',
     leaveBalance: 'shifpro_leave_balance_v2',
     meta: 'shifpro_meta_v2',
-    locks: 'shifpro_locks_v1'
+    locks: 'shifpro_locks_v1',
+    salaryLog: 'shifpro_salary_log_v1'
   };
 
   // ---------- Defaults ----------
@@ -444,6 +445,36 @@
     return true;
   }
 
+  /* ---------- سجل تعديلات الراتب ----------
+     كل تغيير في إعدادات الراتب يُحفظ بتاريخه وبقيمته القديمة والجديدة،
+     حتى يبقى أثر أي تعديل على الأرقام ظاهرًا لاحقًا. */
+  const SALARY_LOG_LIMIT = 500;
+
+  function getSalaryLog() {
+    const arr = readJSON(K.salaryLog, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function addSalaryLog(entries) {
+    if (!entries || !entries.length) return getSalaryLog();
+    const log = getSalaryLog();
+    entries.forEach((e) => {
+      if (!e || !e.field) return;
+      log.push({
+        ts: e.ts || new Date().toISOString(),
+        field: String(e.field),
+        from: e.from === undefined ? null : e.from,
+        to: e.to === undefined ? null : e.to,
+        periodStart: e.periodStart || null,
+        periodEnd: e.periodEnd || null
+      });
+    });
+    const trimmed = log.slice(-SALARY_LOG_LIMIT);
+    writeJSON(K.salaryLog, trimmed);
+    notify();
+    return trimmed;
+  }
+
   function lockedToast() {
     if (global.SPUtils && SPUtils.toast) {
       SPUtils.toast(
@@ -611,6 +642,7 @@
         leaveBalance: getLeaveBalance(),
         meta: getMeta(),
         locks: getLocks(),
+        salaryLog: getSalaryLog(),
         wallet: wallet
       }
     };
@@ -627,6 +659,7 @@
     if (d.leaveBalance) writeJSON(K.leaveBalance, d.leaveBalance);
     if (d.meta) writeJSON(K.meta, d.meta);
     if (d.locks && typeof d.locks === 'object') writeJSON(K.locks, d.locks);
+    if (Array.isArray(d.salaryLog)) writeJSON(K.salaryLog, d.salaryLog);
     /* المحفظة الذكية: النسخ الاحتياطي القديم لم يكن يحتويها */
     if (d.wallet && typeof d.wallet === 'object') {
       Object.keys(d.wallet).forEach((key) => {
@@ -682,6 +715,7 @@
     getLeaveBalance, saveLeaveBalance,
     // Period locks
     getLocks, isPeriodLocked, setPeriodLock, periodKeyForDate,
+    getSalaryLog, addSalaryLog,
     // Meta
     getMeta, setMeta,
     // Backup

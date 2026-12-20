@@ -67,6 +67,45 @@
     const i = order.indexOf(s.theme || 'auto');
     const next = order[(i + 1) % order.length];
 
+    /* سجل تعديلات الراتب: كل فرق بين المحفوظ والجديد يُسجَّل بتاريخه
+       وبفترة الصرف التي يقع فيها، فلا يضيع أثر أي تعديل على الأرقام. */
+    const LOG_FIELDS = [
+      'salary', 'hourlyRate', 'monthlyHours', 'shiftHours', 'payMode',
+      'overtimeEnabled', 'overtimeRate', 'overtimeAfterHours', 'holidayRate',
+      'deductAbsence', 'deductLate', 'lateGraceMinutes', 'cycleDay'
+    ];
+
+    const changes = [];
+
+    LOG_FIELDS.forEach((f) => {
+      const before = prevSettings[f];
+      const after = s[f];
+      const b = before === undefined || before === null ? '' : String(before);
+      const a = after === undefined || after === null ? '' : String(after);
+      if (b !== a) {
+        changes.push({
+          field: f,
+          from: before === undefined ? null : before,
+          to: after === undefined ? null : after
+        });
+      }
+    });
+
+    if (changes.length && storage.addSalaryLog) {
+      let periodStart = null;
+      let periodEnd = null;
+      try {
+        const p = SPCalendar.getPayPeriod(new Date());
+        periodStart = fmtDate(p.start);
+        periodEnd = fmtDate(p.end);
+      } catch (e) {}
+      changes.forEach((c) => {
+        c.periodStart = periodStart;
+        c.periodEnd = periodEnd;
+      });
+      storage.addSalaryLog(changes);
+    }
+
     if (window.SPUndoRedo) SPUndoRedo.pushUndo("save settings");
 
 
@@ -92,6 +131,57 @@
   // =========================================================
   // General settings sheet
   // =========================================================
+
+  /* ---------- سجل تعديلات الراتب ---------- */
+  function renderSalaryLog() {
+    const box = $('#salaryLogList');
+    if (!box) return;
+    box.innerHTML = '';
+
+    const log =
+      storage.getSalaryLog ? storage.getSalaryLog() : [];
+
+    if (!log.length) {
+      box.appendChild(
+        el('p', { class: 'muted fs-sm ta-c', style: 'padding:10px;' }, [t('salarylog.empty')])
+      );
+      return;
+    }
+
+    const fmtValue = (v) => {
+      if (v === null || v === undefined || v === '') return '—';
+      if (v === true) return t('salarylog.on');
+      if (v === false) return t('salarylog.off');
+      return String(v);
+    };
+
+    log
+      .slice()
+      .reverse()
+      .slice(0, 40)
+      .forEach((row) => {
+        const when = new Date(row.ts);
+        let stamp = '';
+        if (!isNaN(when.getTime())) {
+          stamp =
+            fmtDate(when) + ' ' +
+            String(when.getHours()).padStart(2, '0') + ':' +
+            String(when.getMinutes()).padStart(2, '0');
+        }
+        box.appendChild(
+          el('div', { class: 'salary-log-row' }, [
+            el('span', { class: 'salary-log-when' }, [stamp]),
+            el('span', { class: 'salary-log-what' }, [
+              t('salarylog.f.' + row.field) + ': ' +
+              fmtValue(row.from) + ' → ' + fmtValue(row.to)
+            ]),
+            el('span', { class: 'salary-log-period' }, [
+              row.periodStart ? (row.periodStart + ' … ' + row.periodEnd) : ''
+            ])
+          ])
+        );
+      });
+  }
 
   function openSettingsSheet(target = 'settings') {
     const s = storage.getSettings();
@@ -156,6 +246,10 @@
     if (fontSizeInput) fontSizeInput.value = s.fontSize || 'medium';
 
     const isSalary = target === 'salarySettings';
+
+    if (isSalary) {
+      try { renderSalaryLog(); } catch (e) {}
+    }
     const overlayEl = $(isSalary ? '#salarySettingsOverlay' : '#settingsOverlay');
     const sheetEl = $(isSalary ? '#salarySettingsSheet' : '#settingsSheet');
     if (overlayEl) overlayEl.classList.add('show');

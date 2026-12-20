@@ -4959,3 +4959,26 @@ body[dir="ltr"] .section-list .item .chev,
 /* PWA install prompt intentionally removed from the interface. */
 .install-banner,
 #installBanner { display: none !important; }
+
+/* ---------- سجل تعديلات الراتب ---------- */
+.salary-log {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 12px;
+}
+.salary-log-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border, #eef0f3);
+  font-size: 13px;
+}
+.salary-log-row:last-child { border-bottom: 0; }
+.salary-log-when { color: var(--muted, #6b7280); font-variant-numeric: tabular-nums; }
+.salary-log-what { flex: 1 1 auto; }
+.salary-log-period { color: var(--muted, #6b7280); font-size: 12px; }
