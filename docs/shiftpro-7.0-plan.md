@@ -16,13 +16,13 @@ change.
 | --- | --- | --- | --- | --- |
 | 1.1 | مراجعة جميع وظائف التطبيق واكتشاف الأخطاء وإصلاحها. | 1 — إصلاحات ومراجعة النظام | doing | runs 1-2 done: periods 1-6 of 12 driven through the screens, 9 defects logged, 4 fixed |
 | 1.2 | مراجعة جميع معادلات حساب الرواتب وساعات العمل والإضافي والخصومات. | 1 — إصلاحات ومراجعة النظام | done | run 1 reconciled every line of three periods; the maths is now four user settings (طريقة الحساب، الساعات الشهرية، معامل العيد، معامل الإضافي) with today's values as defaults. Fixed defect: Egypt's daylight-saving change on 25 April 2026 made the day loop skip that day, the last day of the pay period, so it was missing from salary and reports. The loop now compares dates, not timestamps. |
-| 1.3 | التأكد من صحة حساب الورديات الليلية والعابرة لمنتصف الليل. | 1 — إصلاحات ومراجعة النظام | doing | night shift 19:00->07:00 across the April DST change computed 11 h, correct |
+| 1.3 | التأكد من صحة حساب الورديات الليلية والعابرة لمنتصف الليل. | 1 — إصلاحات ومراجعة النظام | done | night shift 19:00->07:00 across the April DST change computed 11 h, correct | night shifts verified through the app: 19:00-07:00 = 12 h, 23:00-07:00 = 8 h, 19:00-07:00 across the DST change = 11 h. Fixed: an overnight entry with the end date left on the start date paid the shift hours (12) instead of the real duration (8). |
 | 1.4 | مراجعة دورة الراتب من يوم 26 إلى يوم 25. | 1 — إصلاحات ومراجعة النظام | doing | period 26->25 verified; DST dropped the 25th and is fixed |
-| 1.5 | منع تعديل بيانات الرواتب الخاصة بالشهور المغلقة أو المدفوعة. | 1 — إصلاحات ومراجعة النظام | blocked | not built yet |
+| 1.5 | منع تعديل بيانات الرواتب الخاصة بالشهور المغلقة أو المدفوعة. | 1 — إصلاحات ومراجعة النظام | doing | not built yet | next: locking a pay period once it is paid or closed |
 | 1.6 | مراجعة نظام الحضور والانصراف والإجازات والغياب غير المسجل. | 1 — إصلاحات ومراجعة النظام | doing | absences, leaves and unrecorded days verified in run 1 |
 | 1.7 | مراجعة نظام المزامنة وتسجيل الدخول وإنشاء الحسابات. | 1 — إصلاحات ومراجعة النظام | doing | owned by the sync task agent |
 | 1.8 | التأكد من عمل التطبيق دون إنترنت بشكل كامل. | 1 — إصلاحات ومراجعة النظام | todo | |
-| 1.9 | مراجعة التخزين المحلي وIndexedDB ومنع تكرار البيانات أو فقدانها. | 1 — إصلاحات ومراجعة النظام | doing | localStorage only today; no IndexedDB |
+| 1.9 | مراجعة التخزين المحلي وIndexedDB ومنع تكرار البيانات أو فقدانها. | 1 — إصلاحات ومراجعة النظام | done | localStorage only today; no IndexedDB | reviewed: localStorage only, seven keys plus two wallet keys, no IndexedDB. Fixed: the backup now carries the wallet. Open: a failed write is only a toast, the day sheet does not stop the save. |
 | 1.10 | مراجعة النسخ الاحتياطي والاستعادة والتأكد من تضمين جميع البيانات بما فيها المحفظة الذكية. | 1 — إصلاحات ومراجعة النظام | todo | |
 
 ## Phase 2 — الرواتب والحسابات
