@@ -239,21 +239,41 @@
   // Compute salary
   // =========================================================
 
-  function computeSalary(start, end) {
-    const s =
-      storage.getSettings();
+  /* سعر الساعة من مجموعة إعدادات معيّنة (لا من المحفوظ الآن)،
+     حتى نقدر نحسب فترة بإعداداتها القديمة. */
+  function hourlyRateFor(s) {
+    const manual = Number(s.hourlyRate);
+    if (Number.isFinite(manual) && manual > 0) return manual;
+    const monthly = Number(s.salary) || 0;
+    const hours = Number(s.monthlyHours) || 1;
+    return monthly / hours;
+  }
 
-    const baseRate =
-      getHourlyRate();
+  function computeSalary(start, end, override) {
+    const s = override
+      ? Object.assign({}, storage.getSettings(), override)
+      : storage.getSettings();
 
-    const overtimeRate =
-      getOvertimeHourlyRate();
+    const baseRate = override
+      ? hourlyRateFor(s)
+      : getHourlyRate();
 
-    const officialHolidayMultiplier =
-      getOfficialHolidayMultiplier();
+    const overtimeRate = override
+      ? baseRate * (Number(s.overtimeRate) || 1.5)
+      : getOvertimeHourlyRate();
 
-    const holidayRate =
-      getHolidayRate();
+    const officialHolidayMultiplier = override
+      ? (Number.isFinite(Number(s.officialHolidayRate)) ? Number(s.officialHolidayRate) : 1)
+      : getOfficialHolidayMultiplier();
+
+    const holidayRate = override
+      ? (function () {
+          let r = Number(s.holidayRate);
+          if (!Number.isFinite(r) || r <= 0) r = 2.5;
+          if (r > 5) r = 5;
+          return r;
+        })()
+      : getHolidayRate();
 
     /* طريقة الحساب يختارها المستخدم: افتراضيًا بالساعة (السلوك القديم)
        حتى لا يتغير أي رقم قبل أن يختار. */
@@ -838,6 +858,125 @@
   // Render salary page
   // =========================================================
 
+  /* =========================================================
+     كشف المتأخرات
+     كل فترة مسجّلة تُحسب مرتين: بإعدادات وقتها (من سجل التعديلات)
+     وبإعداداتك الحالية. الفرق هو ما يستحق لك أو ما يُخصم منك.
+     ========================================================= */
+
+  function settingsAt(dateStr) {
+    const current = storage.getSettings();
+    const log = storage.getSalaryLog ? storage.getSalaryLog() : [];
+    const at = new Date(String(dateStr) + 'T00:00:00').getTime();
+    const merged = Object.assign({}, current);
+
+    log.forEach((e) => {
+      const t = new Date(e.ts).getTime();
+      if (!(t > at)) return;
+      if (e.from === null || e.from === undefined) return;
+      merged[e.field] = e.from;
+    });
+
+    return merged;
+  }
+
+  function arrears() {
+    const rows = [];
+    const att = storage.getAttendance();
+    const dates = Object.keys(att).sort();
+
+    if (!dates.length || !global.SPCalendar) return rows;
+
+    const first = SPCalendar.getPayPeriod(new Date(dates[0] + 'T12:00:00'));
+    const today = new Date();
+    let d = new Date(first.start);
+    let guard = 0;
+
+    while (d <= today && guard < 60) {
+      const p = SPCalendar.getPayPeriod(d);
+      const sKey = fmtDate(p.start);
+      const eKey = fmtDate(p.end);
+
+      const now = computeSalary(p.start, p.end);
+      const then = computeSalary(p.start, p.end, settingsAt(sKey));
+
+      const nowNet = Number(now.netSalary) || 0;
+      const thenNet = Number(then.netSalary) || 0;
+      const delta = Math.round((nowNet - thenNet) * 100) / 100;
+
+      if (Math.abs(delta) >= 0.01) {
+        rows.push({
+          start: sKey,
+          end: eKey,
+          now: nowNet,
+          then: thenNet,
+          delta
+        });
+      }
+
+      d = new Date(p.end.getFullYear(), p.end.getMonth(), p.end.getDate() + 1);
+      guard++;
+    }
+
+    return rows;
+  }
+
+  function renderArrears() {
+    const box = document.getElementById('arrearsList');
+    if (!box) return;
+    box.innerHTML = '';
+
+    let rows = [];
+    try {
+      rows = arrears();
+    } catch (e) {
+      rows = [];
+    }
+
+    if (!rows.length) {
+      const p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = t('arrears.none');
+      box.appendChild(p);
+      return;
+    }
+
+    let total = 0;
+
+    rows.forEach((r) => {
+      total += r.delta;
+
+      const row = document.createElement('div');
+      row.className = 'row between mb-2';
+
+      const label = document.createElement('span');
+      label.className = 'fs-sm muted';
+      label.textContent = r.start + ' — ' + r.end;
+
+      const val = document.createElement('strong');
+      val.className = r.delta >= 0 ? 'success' : 'danger';
+      val.textContent =
+        (r.delta >= 0 ? '+ ' : '− ') + fmtSalaryCurrency(Math.abs(r.delta));
+
+      row.appendChild(label);
+      row.appendChild(val);
+      box.appendChild(row);
+    });
+
+    const totalRow = document.createElement('div');
+    totalRow.className = 'row between';
+    const totalLabel = document.createElement('span');
+    totalLabel.className = 'fw-bold';
+    totalLabel.textContent = t('arrears.total');
+    const totalVal = document.createElement('strong');
+    totalVal.className = total >= 0 ? 'success' : 'danger';
+    totalVal.textContent =
+      (total >= 0 ? '+ ' : '− ') + fmtSalaryCurrency(Math.abs(total));
+    totalRow.appendChild(totalLabel);
+    totalRow.appendChild(totalVal);
+    box.appendChild(totalRow);
+  }
+
   function render() {
 
     const periodRef =
@@ -860,6 +999,8 @@
 
     const s =
       storage.getSettings();
+
+    try { renderArrears(); } catch (e) {}
 
     // صف "أيام إجازة رسمية" يظهر فقط عند تفعيل الاعتبار التلقائي
     const holidayRow = document.getElementById('pHolidayRow');
@@ -1364,7 +1505,11 @@
 
     getOfficialHolidayMultiplier,
 
-    isOfficialHoliday
+    isOfficialHoliday,
+
+    arrears,
+
+    renderArrears
   };
 
 })(window);
