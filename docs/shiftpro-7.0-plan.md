@@ -42,9 +42,9 @@ change.
 
 | # | Item (his wording) | Phase | Status | Notes |
 | --- | --- | --- | --- | --- |
-| 3.1 | مراجعة تصدير PDF وإصلاح أي أخطاء. | 3 — التقارير والتصدير | todo | |
-| 3.2 | مراجعة تصدير Excel وCSV. | 3 — التقارير والتصدير | todo | |
-| 3.3 | التأكد من عمل جميع التقارير دون إنترنت. | 3 — التقارير والتصدير | todo | |
+| 3.1 | مراجعة تصدير PDF وإصلاح أي أخطاء. | 3 — التقارير والتصدير | done | v6.5.37-vendor1: the PDF path was sound (it renders an HTML sheet through html2canvas, so Arabic comes out right, then embeds it in jsPDF), but both libraries loaded from a CDN, so the export died without internet. Both are now vendored locally and precached. Verified in the browser: exportReportRange returns ok with the Arabic filename «تقرير_2026-11-26_الى_2026-12-25.pdf». |
+| 3.2 | مراجعة تصدير Excel وCSV. | 3 — التقارير والتصدير | done | v6.5.38-export1: two real defects found and fixed. The CSV wrote numbers in Arabic-Indic digits, which Excel reads as text (no sums, no sorting), so every numeric cell is now plain Latin; and the status column printed the raw code «A» instead of «حضرت», because SPAttendance never exported its statusLabel function. SheetJS is vendored and a workbook builds from it (verified: 15,914 bytes for a test sheet). CSV content re-read after the fix: 12.00 hours, «حضرت», no Arabic-Indic digits. |
+| 3.3 | التأكد من عمل جميع التقارير دون إنترنت. | 3 — التقارير والتصدير | doing | v6.5.37-vendor1: jsPDF, html2canvas, SheetJS and Chart.js are now in vendor/ and in the service-worker shell list; verified in the browser that all four are in the cache under shiftpro-shell-v6.5.37-vendor1, so the export and chart paths no longer need the CDN. Still to do: a real offline run (airplane mode) once a device or emulation is available, and the same check for the iCal export. |
 | 3.4 | إضافة تقارير تفصيلية للحضور والانصراف. | 3 — التقارير والتصدير | todo | |
 | 3.5 | إضافة تقارير ساعات العمل والإضافي. | 3 — التقارير والتصدير | todo | |
 | 3.6 | تحسين الرسوم البيانية والإحصائيات. | 3 — التقارير والتصدير | todo | |
