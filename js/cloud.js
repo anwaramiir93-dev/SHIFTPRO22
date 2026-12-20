@@ -593,7 +593,10 @@
 
     if (state.signedIn) {
       startLoop();
-      sync().catch(() => {});
+      /* first run on this device (also the case right after someone clicks
+         the confirmation link): upload what is here, then catch up */
+      if (!lsGet(LS_CURSOR, null)) firstSync().catch(() => {});
+      else sync().catch(() => {});
     }
 
     global.addEventListener('online', () => { if (state.signedIn) sync().catch(() => {}); });
