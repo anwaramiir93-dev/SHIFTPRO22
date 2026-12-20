@@ -94,6 +94,7 @@
     renderSalaryPanel(result);
     renderStatsPanel(result, start, end);
     renderLateReport();
+    renderMonthSalaryTable();
 
     // Print header
     $('#printPeriod').textContent =
@@ -111,6 +112,91 @@
     const nm = ((storage.getSettings() || {}).name || '').trim();
     if (nm && nm !== 'موظف') return nm;
     return t('dashboard.default_name');
+  }
+
+  // ---------- مقارنة الرواتب بين دورات الصرف ----------
+  /* آخر ست دورات صرف (26 → 25) بصافي كل دورة والفرق عن التي قبلها.
+     الدورة هي وحدة الراتب في التطبيق، لا الشهر الميلادي. */
+  function lastPeriods(n) {
+    const out = [];
+    let ref = new Date();
+
+    for (let i = 0; i < n; i++) {
+      const p = SPCalendar.getPayPeriod(ref);
+      const r = SPSalary.computeSalary(p.start, p.end);
+      out.unshift({
+        start: p.start,
+        end: p.end,
+        net: Number(r.netSalary) || 0,
+        hours: Number(r.workedHours || r.totalHours) || 0
+      });
+      ref = new Date(p.start.getFullYear(), p.start.getMonth(), p.start.getDate() - 1);
+    }
+
+    return out;
+  }
+
+  function renderMonthSalaryTable() {
+    const box = $('#monthSalaryTable');
+    if (!box) return;
+    box.innerHTML = '';
+
+    let rows = [];
+    try {
+      rows = lastPeriods(6);
+    } catch (e) {
+      rows = [];
+    }
+
+    if (!rows.length) {
+      box.appendChild(el('p', { class: 'hint' }, [t('monthsalary.none')]));
+      return;
+    }
+
+    const wrap = el('div', { class: 'table-wrap' }, []);
+    const table = el('table', { class: 'tbl' }, []);
+    table.appendChild(el('thead', {}, [
+      el('tr', {}, [
+        el('th', {}, [t('monthsalary.period')]),
+        el('th', {}, [t('monthsalary.hours')]),
+        el('th', {}, [t('monthsalary.net')]),
+        el('th', {}, [t('monthsalary.change')])
+      ])
+    ]));
+
+    const tbody = el('tbody', {}, []);
+
+    rows.forEach((r, i) => {
+      const prev = i > 0 ? rows[i - 1] : null;
+      const label =
+        r.start.getDate() + ' ' + monthName(r.start.getMonth()) +
+        ' — ' + r.end.getDate() + ' ' + monthName(r.end.getMonth()) +
+        ' ' + r.end.getFullYear();
+
+      let change = '—';
+      let cls = 'muted';
+
+      if (prev && prev.net > 0) {
+        const diff = r.net - prev.net;
+        const pct = Math.round((diff / prev.net) * 1000) / 10;
+        change = (diff >= 0 ? '+ ' : '− ') + fmtCurrency(Math.abs(diff)) + ' (' +
+          (pct >= 0 ? '+' : '') + pct + '%)';
+        cls = diff >= 0 ? 'success' : 'danger';
+      } else if (prev) {
+        change = '—';
+      }
+
+      tbody.appendChild(el('tr', {}, [
+        el('td', {}, [label]),
+        el('td', {}, [fmtNum(r.hours, 1)]),
+        el('td', {}, [fmtCurrency(r.net)]),
+        el('td', { class: cls }, [change])
+      ]));
+    });
+
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    box.appendChild(wrap);
   }
 
   // ---------- Panel: التأخير والانصراف المبكر ----------
