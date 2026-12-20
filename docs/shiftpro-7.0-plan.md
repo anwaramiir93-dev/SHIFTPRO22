@@ -31,7 +31,7 @@ change.
 | --- | --- | --- | --- | --- |
 | 2.1 | إضافة خاصية إغلاق دورة الراتب وتثبيت الحسابات. | 2 — الرواتب والحسابات | todo | |
 | 2.2 | إضافة سجل تفصيلي لجميع تعديلات الرواتب. | 2 — الرواتب والحسابات | done | v6.5.26-salarylog2: every change to the pay settings is recorded with its timestamp and the pay period it falls in, shown newest first inside the salary sheet, and it travels in the backup (shifpro_salary_log_v1, last 500 entries). Tracked: salary, manual hourly rate, monthly hours, shift hours, pay mode, overtime on/off, overtime multiplier and threshold, holiday multiplier, absence and late deduction, late grace, cycle day. Verified in a fresh browser profile: a salary change, an empty-field save and a cycle-day change each recorded and rendered. From/to read as words (v6.5.27) so the arrow cannot flip in Arabic. |
-| 2.3 | إضافة تقرير إجمالي ساعات التأخير. | 2 — الرواتب والحسابات | todo | |
+| 2.3 | إضافة تقرير إجمالي ساعات التأخير. | 2 — الرواتب والحسابات | done | v6.5.32-late1: a «التأخير والانصراف المبكر» panel in التقارير lists every pay period that has late arrival or early leave, in hours and minutes, with a year total, computed from the same salary engine so the minutes match the pay. Verified on the audited data: 155 minutes late and 240 minutes early across four periods. |
 | 2.4 | تطوير كشف حساب السلف والخصومات والمكافآت. | 2 — الرواتب والحسابات | todo | |
 | 2.5 | إضافة مقارنة الرواتب بين الشهور. | 2 — الرواتب والحسابات | todo | |
 | 2.6 | إضافة تقرير سنوي شامل. | 2 — الرواتب والحسابات | todo | |
