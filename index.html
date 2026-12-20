@@ -13,12 +13,12 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=6.5.35-year1">
-  <link rel="stylesheet" href="css/animations.css?v=6.5.35-year1">
-  <link rel="stylesheet" href="css/ios-style.css?v=6.5.35-year1">
-  <link rel="stylesheet" href="css/law-reader.css?v=6.5.35-year1">
-  <link rel="stylesheet" href="css/wallet.css?v=6.5.35-year1">
-  <link rel="stylesheet" href="css/cloud.css?v=6.5.35-year1">
+  <link rel="stylesheet" href="css/style.css?v=6.5.36-net1">
+  <link rel="stylesheet" href="css/animations.css?v=6.5.36-net1">
+  <link rel="stylesheet" href="css/ios-style.css?v=6.5.36-net1">
+  <link rel="stylesheet" href="css/law-reader.css?v=6.5.36-net1">
+  <link rel="stylesheet" href="css/wallet.css?v=6.5.36-net1">
+  <link rel="stylesheet" href="css/cloud.css?v=6.5.36-net1">
   <!-- Arabic-first typography: Cairo (Arabic) + IBM Plex Sans Arabic as fallback.
        We preconnect to Google Fonts only if the network is available; the font
        stack in CSS falls back to system fonts gracefully when offline. -->
@@ -26,9 +26,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
   <!-- i18n: العربية + الإنجليزية (يتحمّل قبل أي موديول آخر) -->
-  <script src="locales/ar.js?v=6.5.35-year1"></script>
-  <script src="locales/en.js?v=6.5.35-year1"></script>
-  <script src="locales/index.js?v=6.5.35-year1"></script>
+  <script src="locales/ar.js?v=6.5.36-net1"></script>
+  <script src="locales/en.js?v=6.5.36-net1"></script>
+  <script src="locales/index.js?v=6.5.36-net1"></script>
 </head>
 <body>
 
@@ -350,6 +350,7 @@
     <p class="card-title" data-i18n="salarypage.total_hours">إجمالي الساعات</p>
     <div class="row between mb-2"><span class="fs-sm muted" data-i18n="salarypage.base_hours">ساعات أساسية</span><strong id="pBaseHours">0 س</strong></div>
     <div class="row between mb-2"><span class="fs-sm muted" data-i18n="salarypage.overtime_hours">ساعات إضافية</span><strong class="success" id="pOvertimeHours">0 س</strong></div>
+    <div class="row between mb-2" id="pLeaveHoursRow" hidden><span class="fs-sm muted" data-i18n="salarypage.leave_hours_label">ساعات الإجازة</span><strong id="pLeaveHours">0 س</strong></div>
     <div class="divider"></div>
     <div class="row between"><span class="fs-sm muted fw-bold" data-i18n="salarypage.total_label">الإجمالي</span><strong class="fs-lg accent" id="pHours">0 س</strong></div>
   </div>
@@ -372,6 +373,7 @@
     <div class="row between mb-2"><span class="fs-sm muted" data-i18n="salarypage.manual_deduction">الخصومات المسجلة</span><strong class="danger" id="pDeduction">0 ج</strong></div>
     <div class="row between mb-2"><span class="fs-sm muted" data-i18n="salarypage.absence_deduction">خصم الغياب</span><strong class="danger" id="pAbsenceDeduction">0 ج</strong></div>
     <div class="row between mb-2"><span class="fs-sm muted" data-i18n="salarypage.late_deduction">خصم التأخير</span><strong class="danger" id="pLateDeduction">0 ج</strong></div>
+    <p class="hint salary-formula" id="pLateMinutes"></p>
     <div class="row between mb-2"><span class="fs-sm muted" data-i18n="salarypage.minus_advances">− السلف</span><strong class="danger" id="pAdvance">0 ج</strong></div>
     <div class="row between mb-2"><span class="fw-bold" data-i18n="salarypage.total_deductions">إجمالي الخصومات والسلف</span><strong class="danger" id="pTotalDeductions">0 ج</strong></div>
     <div class="divider"></div>
@@ -379,6 +381,7 @@
       <span class="fw-bold" data-i18n="salarypage.net_due">صافي المستحق</span>
       <strong class="fs-xl accent" id="pTotal">0 ج</strong>
     </div>
+    <p class="hint salary-formula" id="pNetFormula"></p>
   </div>
 
   <div class="card" id="periodLockCard">
@@ -1305,60 +1308,60 @@
 </div>
 
 <!-- ============ SCRIPTS ============ -->
-<script src="js/utils.js?v=6.5.35-year1"></script>
-<script src="js/storage.js?v=6.5.35-year1"></script>
-<script src="js/cloud-config.js?v=6.5.35-year1"></script>
-<script src="js/cloud.js?v=6.5.35-year1"></script>
-<script src="js/clock.js?v=6.5.35-year1"></script>
-<script src="js/official-holidays.js?v=6.5.35-year1"></script>
-<script src="js/leaves.js?v=6.5.35-year1"></script>
-<script src="js/shift-templates.js?v=6.5.35-year1"></script>
-<script src="js/undo-redo.js?v=6.5.35-year1"></script>
-<script src="js/smart-notifications.js?v=6.5.35-year1"></script>
-<script src="js/pdf-export.js?v=6.5.35-year1"></script>
-<script src="js/charts.js?v=6.5.35-year1"></script>
-<script src="js/backup.js?v=6.5.35-year1"></script>
-<script src="js/app-lock.js?v=6.5.35-year1"></script>
-<script src="js/storage-hybrid.js?v=6.5.35-year1"></script>
-<script src="js/ux-enhancements.js?v=6.5.35-year1"></script>
-<script src="js/ical-export.js?v=6.5.35-year1"></script>
-<script src="js/calendar.js?v=6.5.35-year1"></script>
-<script src="js/attendance.js?v=6.5.35-year1"></script>
-<script src="js/salary.js?v=6.5.35-year1"></script>
-<script src="js/reports.js?v=6.5.35-year1"></script>
-<script src="js/settings.js?v=6.5.35-year1"></script>
-<script src="js/cloud-ui.js?v=6.5.35-year1"></script>
-<script src="js/auth-gate.js?v=6.5.35-year1"></script>
-<script src="js/welcome-messages.js?v=6.5.35-year1"></script>
+<script src="js/utils.js?v=6.5.36-net1"></script>
+<script src="js/storage.js?v=6.5.36-net1"></script>
+<script src="js/cloud-config.js?v=6.5.36-net1"></script>
+<script src="js/cloud.js?v=6.5.36-net1"></script>
+<script src="js/clock.js?v=6.5.36-net1"></script>
+<script src="js/official-holidays.js?v=6.5.36-net1"></script>
+<script src="js/leaves.js?v=6.5.36-net1"></script>
+<script src="js/shift-templates.js?v=6.5.36-net1"></script>
+<script src="js/undo-redo.js?v=6.5.36-net1"></script>
+<script src="js/smart-notifications.js?v=6.5.36-net1"></script>
+<script src="js/pdf-export.js?v=6.5.36-net1"></script>
+<script src="js/charts.js?v=6.5.36-net1"></script>
+<script src="js/backup.js?v=6.5.36-net1"></script>
+<script src="js/app-lock.js?v=6.5.36-net1"></script>
+<script src="js/storage-hybrid.js?v=6.5.36-net1"></script>
+<script src="js/ux-enhancements.js?v=6.5.36-net1"></script>
+<script src="js/ical-export.js?v=6.5.36-net1"></script>
+<script src="js/calendar.js?v=6.5.36-net1"></script>
+<script src="js/attendance.js?v=6.5.36-net1"></script>
+<script src="js/salary.js?v=6.5.36-net1"></script>
+<script src="js/reports.js?v=6.5.36-net1"></script>
+<script src="js/settings.js?v=6.5.36-net1"></script>
+<script src="js/cloud-ui.js?v=6.5.36-net1"></script>
+<script src="js/auth-gate.js?v=6.5.36-net1"></script>
+<script src="js/welcome-messages.js?v=6.5.36-net1"></script>
 
 <!-- ============ EGYPTIAN LABOR LAW DATASET ============
      Order matters: law-data.js initializes window.__LAW__, then
      book files push into it. Loaded BEFORE js/law-reader.js.
      These data files are required for the law-reader tab and are
      isolated from SHIFTPRO's own storage (SPStorage / IndexedDB). -->
-<script src="js/data/law-data.js?v=6.5.35-year1"></script>
-<script src="js/data/book-1-chapter-1.js?v=6.5.35-year1"></script>
-<script src="js/data/book-1-chapter-2.js?v=6.5.35-year1"></script>
-<script src="js/data/book-2-chapter-1.js?v=6.5.35-year1"></script>
-<script src="js/data/book-2-chapter-2.js?v=6.5.35-year1"></script>
-<script src="js/data/book-2-chapter-3.js?v=6.5.35-year1"></script>
-<script src="js/data/book-3-chapter-1.js?v=6.5.35-year1"></script>
-<script src="js/data/book-3-chapter-2.js?v=6.5.35-year1"></script>
-<script src="js/data/book-3-chapter-3.js?v=6.5.35-year1"></script>
-<script src="js/data/book-4-articles.js?v=6.5.35-year1"></script>
-<script src="js/data/book-4-chapter-1.js?v=6.5.35-year1"></script>
-<script src="js/data/book-4-chapter-2.js?v=6.5.35-year1"></script>
-<script src="js/data/book-4-chapter-3.js?v=6.5.35-year1"></script>
-<script src="js/data/book-4-chapter-4.js?v=6.5.35-year1"></script>
-<script src="js/data/book-4-chapter-5.js?v=6.5.35-year1"></script>
-<script src="js/data/book-5-chapter-1.js?v=6.5.35-year1"></script>
-<script src="js/data/book-5-chapter-2.js?v=6.5.35-year1"></script>
+<script src="js/data/law-data.js?v=6.5.36-net1"></script>
+<script src="js/data/book-1-chapter-1.js?v=6.5.36-net1"></script>
+<script src="js/data/book-1-chapter-2.js?v=6.5.36-net1"></script>
+<script src="js/data/book-2-chapter-1.js?v=6.5.36-net1"></script>
+<script src="js/data/book-2-chapter-2.js?v=6.5.36-net1"></script>
+<script src="js/data/book-2-chapter-3.js?v=6.5.36-net1"></script>
+<script src="js/data/book-3-chapter-1.js?v=6.5.36-net1"></script>
+<script src="js/data/book-3-chapter-2.js?v=6.5.36-net1"></script>
+<script src="js/data/book-3-chapter-3.js?v=6.5.36-net1"></script>
+<script src="js/data/book-4-articles.js?v=6.5.36-net1"></script>
+<script src="js/data/book-4-chapter-1.js?v=6.5.36-net1"></script>
+<script src="js/data/book-4-chapter-2.js?v=6.5.36-net1"></script>
+<script src="js/data/book-4-chapter-3.js?v=6.5.36-net1"></script>
+<script src="js/data/book-4-chapter-4.js?v=6.5.36-net1"></script>
+<script src="js/data/book-4-chapter-5.js?v=6.5.36-net1"></script>
+<script src="js/data/book-5-chapter-1.js?v=6.5.36-net1"></script>
+<script src="js/data/book-5-chapter-2.js?v=6.5.36-net1"></script>
 
 <!-- Law reader module: consumes window.__LAW__ and exposes
      window.SPLaw. Activated only when the user opens the law tab
      via the More page card. Does not interfere with SHIFTPRO
      attendance/salary/calendar/reports/settings. -->
-<script src="js/law-reader.js?v=6.5.35-year1"></script>
+<script src="js/law-reader.js?v=6.5.36-net1"></script>
 
 <!-- ============ SMART WALLET MODULES ============
      Order matters: wallet.js (core) → wallet-forms.js (modals) →
@@ -1366,10 +1369,10 @@
      expose window.SPWallet* and are initialized by js/app.js via
      safeInit('wallet', () => SPWallet.init()). The wallet page is
      activated from the More page card (id="moreWalletBtn"). -->
-<script src="js/wallet.js?v=6.5.35-year1"></script>
-<script src="js/wallet-forms.js?v=6.5.35-year1"></script>
-<script src="js/wallet-reports.js?v=6.5.35-year1"></script>
+<script src="js/wallet.js?v=6.5.36-net1"></script>
+<script src="js/wallet-forms.js?v=6.5.36-net1"></script>
+<script src="js/wallet-reports.js?v=6.5.36-net1"></script>
 
-<script src="js/app.js?v=6.5.35-year1"></script>
+<script src="js/app.js?v=6.5.36-net1"></script>
 </body>
 </html>

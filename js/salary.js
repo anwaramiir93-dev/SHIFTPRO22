@@ -1122,6 +1122,40 @@
     $('#pAdvance').textContent = fmtSalaryCurrency(result.advance);
     $('#pTotal').textContent = fmtSalaryCurrency(result.netSalary);
 
+    /* معادلة الصافي: الإجمالي − الخصومات = الصافي، حتى يُقرأ الرقم من مصدره */
+    const netFormula = document.getElementById('pNetFormula');
+    if (netFormula) {
+      netFormula.textContent = t('salarypage.net_formula', {
+        gross: fmtSalaryCurrency(result.grossSalary),
+        deductions: fmtSalaryCurrency(result.totalDeductions),
+        net: fmtSalaryCurrency(result.netSalary)
+      });
+    }
+
+    /* دقائق التأخير والانصراف المبكر بجانب مبلغ الخصم */
+    const lateMinutes = document.getElementById('pLateMinutes');
+    if (lateMinutes) {
+      const late = Math.round(Number(result.lateTotal) || 0);
+      const early = Math.round(Number(result.earlyTotal) || 0);
+      lateMinutes.textContent =
+        late || early
+          ? t('salarypage.late_minutes', { late, early })
+          : '';
+    }
+
+    /* ساعات الإجازة: المدفوعة وغير المدفوعة */
+    const leaveHours = document.getElementById('pLeaveHours');
+    if (leaveHours) {
+      const paid = Number(result.paidLeaveHours) || 0;
+      const unpaid = Number(result.unpaidLeaveHours) || 0;
+      const row = document.getElementById('pLeaveHoursRow');
+      if (row) row.hidden = !(paid || unpaid);
+      leaveHours.textContent = t('salarypage.leave_hours', {
+        paid: fmtNum(paid, 1),
+        unpaid: fmtNum(unpaid, 1)
+      });
+    }
+
     renderAdjustments(
       result.adjustments
     );
