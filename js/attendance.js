@@ -1923,6 +1923,7 @@
     computeLateMinutes,
     computeEarlyLeaveMinutes,
     dayValue,
+    statusLabel,
     statusLabels
   };
 

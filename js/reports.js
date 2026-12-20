@@ -732,6 +732,13 @@
   }
 
   // ---------- Export functions ----------
+  /* أرقام التصدير باللاتينية دائمًا: الأرقام العربية الهندية في CSV
+     تُقرأ كنص في Excel ولا تُجمع ولا تُرتّب. */
+  function plainNum(v, dp) {
+    const n = Number(v) || 0;
+    return dp === undefined ? String(Math.round(n)) : n.toFixed(dp);
+  }
+
   function exportCSV() {
     const { start, end } = getReportRange();
     const result = SPSalary.computeSalary(start, end);
@@ -747,21 +754,21 @@
       const from = (d.entry && d.entry.from) ? d.entry.from : '';
       const to = (d.entry && d.entry.to) ? d.entry.to : '';
       const note = (d.entry && d.entry.note) ? d.entry.note : '';
-      const row = [dayName, dateDisplay, scheduledLabel, statusLabel, from, to, fmtNum(d.actual, 2), fmtNum(d.ot, 2), d.late, d.early, Math.round(d.value), note];
+      const row = [dayName, dateDisplay, scheduledLabel, statusLabel, from, to, plainNum(d.actual, 2), plainNum(d.ot, 2), plainNum(d.late), plainNum(d.early), plainNum(d.value), note];
       csv += row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
     });
     // Summary footer
     csv += '\n\n' + t('reports.summary') + ',,,\n';
-    csv += `"${t('salarypage.base_hours')}","","","","","","${fmtNum(result.baseHours, 2)}"\n`;
-    csv += `"${t('salarypage.overtime_hours')}","","","","","","${fmtNum(result.overtimeHours, 2)}"\n`;
-    csv += `"${t('reports.total_hours')}","","","","","","${fmtNum(result.totalHours, 2)}"\n`;
-    csv += `"${t('salary.base_salary')}","","","","","","${result.baseSalary}"\n`;
-    csv += `"${t('salarypage.plus_overtime')}","","","","","","${result.overtimeValue}"\n`;
-    csv += `"${t('salarypage.plus_bonus')}","","","","","","${result.bonus}"\n`;
-    csv += `"${t('salarypage.plus_allowance')}","","","","","","${result.allowance}"\n`;
-    csv += `"${t('salarypage.minus_deductions')}","","","","","","${result.deduction + result.absenceDeduction + result.lateDeduction}"\n`;
-    csv += `"${t('salarypage.minus_advances')}","","","","","","${result.advance}"\n`;
-    csv += `"${t('salarypage.net_due')}","","","","","","${result.netSalary}"\n`;
+    csv += `"${t('salarypage.base_hours')}","","","","","","${plainNum(result.baseHours, 2)}"\n`;
+    csv += `"${t('salarypage.overtime_hours')}","","","","","","${plainNum(result.overtimeHours, 2)}"\n`;
+    csv += `"${t('reports.total_hours')}","","","","","","${plainNum(result.totalHours, 2)}"\n`;
+    csv += `"${t('salary.base_salary')}","","","","","","${plainNum(result.baseSalary, 2)}"\n`;
+    csv += `"${t('salarypage.plus_overtime')}","","","","","","${plainNum(result.overtimeValue, 2)}"\n`;
+    csv += `"${t('salarypage.plus_bonus')}","","","","","","${plainNum(result.bonus, 2)}"\n`;
+    csv += `"${t('salarypage.plus_allowance')}","","","","","","${plainNum(result.allowance, 2)}"\n`;
+    csv += `"${t('salarypage.minus_deductions')}","","","","","","${plainNum(result.deduction + result.absenceDeduction + result.lateDeduction, 2)}"\n`;
+    csv += `"${t('salarypage.minus_advances')}","","","","","","${plainNum(result.advance, 2)}"\n`;
+    csv += `"${t('salarypage.net_due')}","","","","","","${plainNum(result.netSalary, 2)}"\n`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     downloadBlob(`ShiftPro-${fmtDate(start)}-to-${fmtDate(end)}.csv`, blob);
     toast(t('export.csv') + ' — ' + t('msg.exported'), 'success');
