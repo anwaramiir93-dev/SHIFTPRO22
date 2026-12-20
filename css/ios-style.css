@@ -135,3 +135,36 @@ html[data-theme="dark"] .ios-row-icon,html[data-theme="dark"] .ios-icon-box{back
 html[data-theme="dark"] .notification-permission-card{background:color-mix(in srgb, var(--ios-blue) 9%, transparent);border-color:color-mix(in srgb, var(--ios-blue) 18%, transparent);}
 html[data-theme="dark"] .about-explain-card{background:color-mix(in srgb, var(--ios-blue) 7%, transparent)!important;}
 html[data-theme="dark"] .tab-btn.active{background:color-mix(in srgb, var(--ios-blue) 15%, transparent)!important;color:var(--ios-blue)!important;}
+
+/* ============================================================
+   الهاتف: أهداف اللمس لا تقل عن ٤٤ بكسل
+   (قيست داخل إطار بعرض ٣٩٠: أزرار ٤٢ و٤١ و٣٩ و٣٦ و٣٢ وشرائح ٣٠)
+   ============================================================ */
+@media (max-width: 680px) {
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .auth-tab,
+  .cloud-tab {
+    min-height: 44px;
+  }
+  .auth-eye {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .auth-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .chip {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .cal-cell .hrs,
+  .cal-cell .tag {
+    font-size: 11px;
+  }
+}

@@ -4982,36 +4982,3 @@ body[dir="ltr"] .section-list .item .chev,
 .salary-log-when { color: var(--muted, #6b7280); font-variant-numeric: tabular-nums; }
 .salary-log-what { flex: 1 1 auto; }
 .salary-log-period { color: var(--muted, #6b7280); font-size: 12px; }
-
-/* ============================================================
-   الهاتف: أهداف اللمس لا تقل عن ٤٤ بكسل
-   (قيست داخل إطار بعرض ٣٩٠: أزرار ٤٢ و٤١ و٣٩ و٣٦ و٣٢ وشرائح ٣٠)
-   ============================================================ */
-@media (max-width: 680px) {
-  .icon-btn {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .auth-tab,
-  .cloud-tab {
-    min-height: 44px;
-  }
-  .auth-eye {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .auth-link {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-  }
-  .chip {
-    min-height: 44px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-  .cal-cell .hrs,
-  .cal-cell .tag {
-    font-size: 11px;
-  }
-}
