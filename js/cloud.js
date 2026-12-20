@@ -461,7 +461,12 @@
     if (!CFG) throw new Error('cloud-not-configured');
     state.error = null;
     state.needsEmailConfirm = false;
-    const data = await authCall('/auth/v1/signup', { email: email, password: password });
+    const data = await authCall('/auth/v1/signup', {
+      email: email,
+      password: password,
+      /* come back to this exact page after the confirmation link */
+      options: { emailRedirectTo: global.location.origin + global.location.pathname }
+    });
     if (data && data.access_token) {
       saveSession(data);
       await afterSignIn();
