@@ -89,6 +89,7 @@
     'dashboard.required_hours': 'Required',
     'dashboard.overtime': 'Overtime',
     'dashboard.today_value': 'Today value',
+    'dashboard.period_range': 'Totals for {start} – {end}',
     'dashboard.stats_present': 'Present',
     'dashboard.stats_double': 'Double',
     'dashboard.stats_leave': 'Leave',

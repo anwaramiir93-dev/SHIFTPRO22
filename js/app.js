@@ -259,6 +259,12 @@
     $('#compliancePct').textContent = compliancePct + '%';
     $('#complianceBar').style.width = compliancePct + '%';
     $('#dueSalary').textContent = fmtCurrency(result.netSalary);
+
+    const periodEl = $('#dashboardPeriod');
+    if (periodEl) {
+      const fmtShort = (d) => (SPi18n ? SPi18n.formatDate(d, { day: 'numeric', month: 'long' }) : fmtDate(d));
+      periodEl.textContent = t('dashboard.period_range', { start: fmtShort(start), end: fmtShort(end) });
+    }
   }
 
   function shiftClass(shift) {
@@ -674,7 +680,7 @@ function setupInstallPrompt() {
     if ('serviceWorker' in navigator) {
       // Skip the browser HTTP cache when checking the worker script so published
       // updates are detected promptly, including on installed PWAs.
-      navigator.serviceWorker.register('service-worker.js?v=6.5.43-home1', {
+      navigator.serviceWorker.register('service-worker.js?v=6.5.44-home2', {
         updateViaCache: 'none'
       }).then((registration) => {
         registration.update().catch(() => {});

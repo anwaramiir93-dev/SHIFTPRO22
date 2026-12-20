@@ -89,6 +89,7 @@
     'dashboard.required_hours': 'المطلوب',
     'dashboard.overtime': 'الإضافي',
     'dashboard.today_value': 'قيمة اليوم',
+    'dashboard.period_range': 'إحصاءات فترة {start} – {end}',
     'dashboard.stats_present': 'حضور',
     'dashboard.stats_double': 'مطبق',
     'dashboard.stats_leave': 'إجازة',
