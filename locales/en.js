@@ -484,6 +484,7 @@
     'salarylog.title': 'Salary change log',
     'salarylog.sub': 'Every change to the pay settings, with its date and the old and new value',
     'salarylog.empty': 'No changes recorded yet',
+    'salarylog.change': 'from {from} to {to}',
     'salarylog.on': 'on',
     'salarylog.off': 'off',
     'salarylog.f.salary': 'Monthly salary',

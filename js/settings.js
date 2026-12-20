@@ -134,7 +134,10 @@
             el('span', { class: 'salary-log-when' }, [stamp]),
             el('span', { class: 'salary-log-what' }, [
               t('salarylog.f.' + row.field) + ': ' +
-              fmtValue(row.from) + ' → ' + fmtValue(row.to)
+              t('salarylog.change', {
+                from: fmtValue(row.from),
+                to: fmtValue(row.to)
+              })
             ]),
             el('span', { class: 'salary-log-period' }, [
               row.periodStart ? (row.periodStart + ' … ' + row.periodEnd) : ''

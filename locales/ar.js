@@ -484,6 +484,7 @@
     'salarylog.title': 'سجل تعديلات الراتب',
     'salarylog.sub': 'كل تغيير في إعدادات الراتب بتاريخه، من قيمة إلى قيمة',
     'salarylog.empty': 'لا توجد تعديلات مسجّلة بعد',
+    'salarylog.change': 'من {from} إلى {to}',
     'salarylog.on': 'مفعّل',
     'salarylog.off': 'متوقف',
     'salarylog.f.salary': 'الراتب الشهري',
