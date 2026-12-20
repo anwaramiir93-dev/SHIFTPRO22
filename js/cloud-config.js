@@ -10,5 +10,8 @@ window.SHIFTPRO_CLOUD = {
   url: 'https://qrknepsxlllfckmgvvrb.supabase.co',
   key: 'sb_publishable_L7OdcTxZZN0IOJKXIxxDbw_XIsz3v5J',
   /* how often to look for changes made on another device, in milliseconds */
-  pollMs: 30000
+  pollMs: 30000,
+  /* المحفظة الذكية تُزامَن أيضًا. مفعّل بعد تطبيق sql/wallet-sync.sql
+     على قاعدة البيانات (قيد العمود kind صار يقبل الأنواع الثلاثة). */
+  walletSync: true
 };
