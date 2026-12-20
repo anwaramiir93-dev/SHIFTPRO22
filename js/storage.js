@@ -53,6 +53,8 @@
     // Deductions
     deductAbsence: true,
     deductLate: false,
+    /* معامل العمل في العيد: 1.5 = مرة ونصف سعر الساعة (السلوك الحالي) */
+    holidayRate: 1.5,
     lateGraceMinutes: 0,
     // Pay cycle
     cycleDay: 26,
@@ -565,6 +567,12 @@
 
   function clearAll() {
     Object.keys(K).forEach((k) => localStorage.removeItem(K[k]));
+    // أعلام التشغيل الأول أيضًا: بعد الحذف يبدأ التطبيق من جديد بالجولة التعريفية
+    try {
+      Object.keys(localStorage)
+        .filter((key) => key.indexOf('shifpro_') === 0 || key.indexOf('shiftpro.') === 0)
+        .forEach((key) => localStorage.removeItem(key));
+    } catch (e) {}
     // Re-init defaults
     migrateFromV1();
     notify();

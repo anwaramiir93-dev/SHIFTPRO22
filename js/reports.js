@@ -78,7 +78,7 @@
     $('#rAbsent').textContent = result.counts.B;
     $('#rLeave').textContent = result.counts.L;
     $('#rDouble').textContent = result.counts.X;
-    $('#rTotalHours').textContent = fmtNum(result.totalHours, 1);
+    $('#rTotalHours').textContent = fmtNum(result.workedHours != null ? result.workedHours : result.totalHours, 1);
 
     // Donut chart
     renderDonut(result.counts);

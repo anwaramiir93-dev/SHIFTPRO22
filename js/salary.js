@@ -105,6 +105,15 @@
   // Official holiday multiplier
   // =========================================================
 
+  /* معامل العمل في العيد: كم مرة يُدفع سعر الساعة عن ساعة العمل في العيد */
+  function getHolidayRate() {
+    const s = storage.getSettings();
+    let r = Number(s.holidayRate);
+    if (!Number.isFinite(r) || r <= 0) r = 1.5;
+    if (r > 5) r = 5;
+    return r;
+  }
+
   function getOfficialHolidayMultiplier() {
     const s =
       storage.getSettings();
@@ -243,6 +252,14 @@
     const officialHolidayMultiplier =
       getOfficialHolidayMultiplier();
 
+    const holidayRate =
+      getHolidayRate();
+
+    /* راتب شهري ثابت = الراتب كامل، والساعات فوق الساعات الشهرية أوفر تايم.
+       أجر بالساعة = الساعات × سعر الساعة. */
+    const monthlyMode =
+      String(s.salaryMethod || 'monthly') === 'monthly';
+
     const counts = {
       A: 0,
       X: 0,
@@ -271,7 +288,11 @@
     let d =
       new Date(start);
 
-    while (d <= end) {
+    /* مقارنة بالتاريخ لا بالوقت: تغيير التوقيت الصيفي يزيح الساعة
+       فيتخطى الشرط آخر يوم في دورة الصرف (25) */
+    const endKey = fmtDate(end);
+
+    while (fmtDate(d) <= endKey) {
       const dstr =
         fmtDate(d);
 
@@ -674,23 +695,46 @@
       16 hours
     */
 
-    const totalHours =
+    const workedHours =
       baseHours +
-      overtimeHours +
+      overtimeHours;
+
+    const monthlyHoursCfg =
+      Number(s.monthlyHours) || 208;
+
+    const monthlySalaryCfg =
+      Number(s.salary) || 0;
+
+    /* الساعات المعروضة والمحتسبة */
+    const payableBaseHours =
+      monthlyMode
+        ? workedHours
+        : baseHours;
+
+    const payableOvertimeHours =
+      monthlyMode
+        ? Math.max(0, workedHours - monthlyHoursCfg)
+        : overtimeHours;
+
+    const totalHours =
+      payableBaseHours +
+      payableOvertimeHours +
       officialHolidayHours;
 
     const baseSalary =
-      baseHours *
-      baseRate;
+      monthlyMode
+        ? monthlySalaryCfg
+        : baseHours * baseRate;
 
     const overtimeValue =
-      overtimeHours *
+      payableOvertimeHours *
       overtimeRate;
 
-    // Official holiday additional payment
+    /* مقابل العمل في العيد: ساعات العيد × سعر الساعة × معامل العيد */
     const officialHolidayValue =
       officialHolidayHours *
-      overtimeRate;
+      baseRate *
+      holidayRate;
 
     const totalDeductions =
       deduction +
@@ -719,13 +763,19 @@
 
       baseHours:
         Math.round(
-          baseHours * 100
+          payableBaseHours * 100
         ) / 100,
 
       overtimeHours:
         Math.round(
-          overtimeHours * 100
+          payableOvertimeHours * 100
         ) / 100,
+
+      monthlyMode,
+      holidayRate,
+
+      workedHours:
+        Math.round(workedHours * 100) / 100,
 
       officialHolidayHours:
         Math.round(
@@ -873,10 +923,16 @@
 
     // Detailed salary breakdown: display all components separately.
     $('#pBaseSalary').textContent = fmtSalaryCurrency(result.baseSalary);
-    $('#pBaseFormula').textContent = t('salarypage.formula_base', {
-      hours: fmtNum(result.baseHours, 2),
-      rate: fmtNum(result.baseRate, 2)
-    });
+    /* راتب شهري ثابت: الراتب كامل مهما كانت الساعات */
+    $('#pBaseFormula').textContent = result.monthlyMode
+      ? t('salarypage.formula_base_monthly', {
+          salary: fmtNum(Number(storage.getSettings().salary) || 0, 2),
+          hours: fmtNum(result.baseHours, 2)
+        })
+      : t('salarypage.formula_base', {
+          hours: fmtNum(result.baseHours, 2),
+          rate: fmtNum(result.baseRate, 2)
+        });
 
     $('#pOvertimeValue').textContent = fmtSalaryCurrency(result.overtimeValue);
     $('#pOvertimeFormula').textContent = t('salarypage.formula_overtime', {
@@ -893,8 +949,8 @@
     if (holidayFormula) {
       holidayFormula.textContent = t('salarypage.formula_holiday', {
         hours: fmtNum(result.officialHolidayHours, 2),
-        multiplier: fmtNum(result.officialHolidayMultiplier, 2),
-        rate: fmtNum(result.overtimeRate, 2)
+        multiplier: fmtNum(result.holidayRate, 2),
+        rate: fmtNum(result.baseRate, 2)
       });
     }
     const holidayValue = document.getElementById('pOfficialHolidayValue');

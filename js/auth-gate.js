@@ -265,6 +265,17 @@
     setMode(state.mode);
   }
 
+  /* لينك تأكيد أو استعادة منتهي: التطبيق كان يفتح صفحة الدخول بصمت */
+  function checkAuthHash() {
+    const h = String(global.location.hash || '');
+    if (!h) return;
+    const low = h.toLowerCase();
+    if (low.indexOf('otp_expired') === -1 && low.indexOf('access_denied') === -1) return;
+    setError(T('لينك التأكيد أو استعادة كلمة السر انتهت صلاحيته. اطلب لينك جديد من «نسيت كلمة السر؟».',
+      'That confirmation or reset link has expired. Ask for a new one with "Forgot your password?".'));
+    try { global.history.replaceState(null, '', global.location.pathname + global.location.search); } catch (e) {}
+  }
+
   function init() {
     const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
     on('#authTabSignIn', 'click', () => setMode('signin'));
@@ -285,6 +296,7 @@
     }
     if (global.SPi18n && global.SPi18n.subscribe) global.SPi18n.subscribe(applyText);
     refresh();
+    checkAuthHash();
   }
 
   global.SPAuthGate = { init, refresh, setMode };

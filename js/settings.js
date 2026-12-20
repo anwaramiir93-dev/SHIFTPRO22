@@ -134,6 +134,13 @@
     $('#inpLateGrace').value =
       s.lateGraceMinutes || 0;
 
+    const holidayRateInput = $('#inpHolidayRate');
+    if (holidayRateInput) {
+      holidayRateInput.value = (s.holidayRate == null ? 1.5 : s.holidayRate);
+    }
+
+    updateHourlyRateHint();
+
     $('#inpCycleDay').value =
       s.cycleDay || 26;
 
@@ -217,6 +224,9 @@
       overtimeAfterHours:
         Number($('#inpOvertimeAfterHours').value) || 0,
 
+      holidayRate:
+        Number($('#inpHolidayRate') ? $('#inpHolidayRate').value : 0) || 1.5,
+
       deductAbsence:
         $('#inpDeductAbsence').checked,
 
@@ -298,6 +308,24 @@
       }));
       list.appendChild(card);
     });
+  }
+
+  /* سعر الساعة المتوقع + شرح طريقة الحساب، يتحدث فورًا مع أي تعديل */
+  function updateHourlyRateHint() {
+    const hint = $('#hourlyRateHint');
+    if (!hint) return;
+    const salary = Number($('#inpSalary') ? $('#inpSalary').value : 0) || 0;
+    const hours = Number($('#inpMonthlyHours') ? $('#inpMonthlyHours').value : 0) || 208;
+    const manual = Number($('#inpHourlyRate') ? $('#inpHourlyRate').value : 0) || 0;
+    const rate = manual > 0 ? manual : (hours > 0 ? salary / hours : 0);
+    const method = $('#inpSalaryMethod') ? $('#inpSalaryMethod').value : 'monthly';
+    const isMonthly = method === 'monthly';
+    const parts = [];
+    parts.push((isMonthly
+      ? 'راتب شهري ثابت: الراتب كامل مهما كانت الساعات، والساعات فوق ' + hours + ' ساعة تُحسب إضافي.'
+      : 'أجر بالساعة: الساعات المسجلة × سعر الساعة.'));
+    parts.push('سعر الساعة: ' + (Math.round(rate * 100) / 100) + ' ج/س');
+    hint.textContent = parts.join(' — ');
   }
 
   function populateRepeatShiftSelect() {
@@ -2106,6 +2134,14 @@
     });
     bind('#resetSettingsBtn', 'click', onClickOnce(resetSettings));
     bind('#deleteAllBtn', 'click', onClickOnce(deleteAll));
+
+    /* سعر الساعة وشرح طريقة الحساب يتحدثان فورًا */
+    ['#inpSalary', '#inpMonthlyHours', '#inpHourlyRate'].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener('input', updateHourlyRateHint);
+    });
+    const methodSel = $('#inpSalaryMethod');
+    if (methodSel) methodSel.addEventListener('change', updateHourlyRateHint);
     bind('#closeBackupBtn', 'click', closeBackupSheet);
     bind('#backupOverlay', 'click', closeBackupSheet);
 

@@ -819,6 +819,7 @@
       <div class="field"><label data-i18n="settings.shift_hours_label">ساعات الوردية</label><input type="number" id="inpShiftHours" placeholder="12" inputmode="numeric"></div>
     </div>
     <div class="field"><label data-i18n="settings.manual_rate">سعر الساعة اليدوي (0 = حساب تلقائي)</label><input type="number" id="inpHourlyRate" placeholder="0" inputmode="numeric"></div>
+    <p class="hint" id="hourlyRateHint"></p>
   </div>
 
   <!-- B.2 Overtime -->
@@ -835,6 +836,7 @@
     </div>
     <div class="field"><label data-i18n="settings.overtime_multiplier">معامل الإضافي (مثال: 1.5)</label><input type="number" id="inpOvertimeRate" step="0.1" value="1.5" placeholder="1.5" inputmode="decimal"></div>
     <div class="field"><label data-i18n="settings.overtime_threshold">عتبة الإضافي (0 = بعد ساعات الوردية)</label><input type="number" id="inpOvertimeAfterHours" placeholder="0" inputmode="numeric"></div>
+    <div class="field"><label data-i18n="settings.holiday_rate">معامل العمل في العيد (1.5 = مرة ونصف)</label><input type="number" id="inpHolidayRate" step="0.1" value="1.5" placeholder="1.5" inputmode="decimal"></div>
   </div>
 
   <!-- B.3 Deductions -->
