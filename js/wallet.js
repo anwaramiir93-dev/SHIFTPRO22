@@ -525,6 +525,22 @@
     if (patch && typeof patch.type === 'string' && !tx.transferId) {
       tx.type = ['expense', 'income'].indexOf(patch.type) >= 0 ? patch.type : tx.type;
     }
+    /* ساقا التحويل يجب أن تبقيا متطابقتين: تعديل المبلغ أو التاريخ على ساق
+       يطبَّق على الساق المرتبطة عبر transferId، وإلا اختلّ الرصيدان
+       (٣٠٠ من A إلى B ثم تعديل ساق الخروج إلى ٥٠٠ كان يضيّع ٢٠٠). */
+    if (tx.transferId && tx.linkedWalletId && tx.linkedTxId) {
+      const otherWallet = data.wallets.find((x) => x.id === tx.linkedWalletId);
+      const otherTx = otherWallet && Array.isArray(otherWallet.transactions)
+        ? otherWallet.transactions.find((x) => x.id === tx.linkedTxId)
+        : null;
+      if (otherTx) {
+        if (patch && 'amount' in patch) otherTx.amount = tx.amount;
+        if (patch && typeof patch.date === 'string') {
+          otherTx.date = tx.date;
+          otherTx.payrollPeriodKey = tx.payrollPeriodKey;
+        }
+      }
+    }
     if (!saveData()) return null;
     notify();
     return tx;
