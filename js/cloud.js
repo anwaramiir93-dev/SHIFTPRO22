@@ -33,6 +33,7 @@
   const LS_OUTBOX = 'shiftpro.cloud.outbox';
   const LS_CURSOR = 'shiftpro.cloud.cursor';
   const LS_LAST = 'shiftpro.cloud.lastSync';
+  const LS_OWNER = 'shiftpro.cloud.owner';
 
   const POLL_MS = (CFG && Number(CFG.pollMs)) || 30000;
   const PUSH_BATCH = 50;
@@ -55,6 +56,9 @@
 
   let session = null;
   let outbox = {};
+  /* whether the person wants the records already on this device uploaded
+     into the account they are signing in to (asked on the account screen) */
+  let importLocalOnSignIn = true;
   let pollTimer = null;
   let pushTimer = null;
   let syncInFlight = null;
@@ -449,16 +453,33 @@
 
   async function firstSync() {
     const has = await cloudHasRows();
-    if (!has) enqueueAllLocal();
+    if (!has && importLocalOnSignIn) enqueueAllLocal();
     await pull(true);
     await push();
     state.lastSync = new Date().toISOString();
     lsSet(LS_LAST, state.lastSync);
   }
 
+  /* a different account on the same browser must not see the previous
+     account's records, pending writes or sync position */
+  function prepareForUser() {
+    const owner = lsGet(LS_OWNER, null);
+    if (owner && state.userId && owner !== state.userId) {
+      lsSet(LS_OUTBOX, null);
+      outbox = {};
+      lsSet(LS_CURSOR, null);
+      lsSet(LS_LAST, null);
+      state.lastSync = null;
+      try { if (sp() && typeof sp().clearAll === 'function') sp().clearAll(); } catch (e) { console.warn('[Cloud] reset', e); }
+      refreshUI();
+    }
+    if (state.userId) lsSet(LS_OWNER, state.userId);
+  }
+
   /* ------------------------------------------------------------- accounts */
-  async function signUp(email, password) {
+  async function signUp(email, password, opts) {
     if (!CFG) throw new Error('cloud-not-configured');
+    importLocalOnSignIn = !(opts && opts.importLocal === false);
     state.error = null;
     state.needsEmailConfirm = false;
     const data = await authCall('/auth/v1/signup', {
@@ -477,8 +498,9 @@
     return { signedIn: false, needsEmailConfirm: true };
   }
 
-  async function signIn(email, password) {
+  async function signIn(email, password, opts) {
     if (!CFG) throw new Error('cloud-not-configured');
+    importLocalOnSignIn = !(opts && opts.importLocal === false);
     state.error = null;
     const data = await authCall('/auth/v1/token?grant_type=password', { email: email, password: password });
     saveSession(data);
@@ -489,6 +511,7 @@
   async function afterSignIn() {
     emit();
     try {
+      prepareForUser();
       await firstSync();
     } catch (e) {
       state.error = e && e.message ? e.message : String(e);
@@ -597,6 +620,7 @@
     emit();
 
     if (state.signedIn) {
+      prepareForUser();
       startLoop();
       /* first run on this device (also the case right after someone clicks
          the confirmation link): upload what is here, then catch up */

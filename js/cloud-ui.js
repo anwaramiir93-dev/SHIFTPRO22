@@ -32,6 +32,7 @@
     set('#cloudTabSignUp', en ? 'New account' : 'حساب جديد');
     set('#cloudEmailLabel', en ? 'Email' : 'البريد الإلكتروني');
     set('#cloudPasswordLabel', en ? 'Password' : 'كلمة المرور');
+    set('#cloudImportLabel', en ? 'Upload this device\'s records to the account' : 'ارفع بيانات الجهاز دي على الحساب');
     set('#cloudHint', en
       ? 'Your data is stored on your own account only. Nobody else can see it.'
       : 'بياناتك بتتخزن على حسابك انت بس، ومحدش تاني يقدر يشوفها.');
@@ -121,6 +122,8 @@
     const emailEl = $('#cloudEmail');
     const passEl = $('#cloudPassword');
     const email = (emailEl && emailEl.value || '').trim();
+    const importEl = $('#cloudImportLocal');
+    const importLocal = importEl ? !!importEl.checked : true;
     const password = (passEl && passEl.value) || '';
 
     if (!email || email.indexOf('@') < 1) {
@@ -136,7 +139,7 @@
     setMsg(T('لحظة…', 'One moment…'));
     try {
       if (state.mode === 'signup') {
-        const res = await global.SPCloud.signUp(email, password);
+        const res = await global.SPCloud.signUp(email, password, { importLocal: importLocal });
         if (res && res.needsEmailConfirm) {
           setMsg(T('تم إنشاء الحساب. افتح لينك التأكيد اللي بعتناه على ' + email + ' وبعدين سجّل الدخول.',
             'Account created. Open the confirmation link we sent to ' + email + ', then sign in.'), 'ok');
@@ -145,7 +148,7 @@
           if (passEl) passEl.value = '';
         }
       } else {
-        await global.SPCloud.signIn(email, password);
+        await global.SPCloud.signIn(email, password, { importLocal: importLocal });
         if (passEl) passEl.value = '';
         setMsg(T('تم تسجيل الدخول.', 'Signed in.'), 'ok');
       }

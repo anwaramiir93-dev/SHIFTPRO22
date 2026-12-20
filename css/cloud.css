@@ -54,3 +54,14 @@
 .cloud-msg.error { color: var(--danger, #ef4444); }
 .cloud-msg.ok { color: var(--success, #22c55e); }
 #cloudSubmitBtn.loading { opacity: .7; pointer-events: none; }
+
+.cloud-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text, #eaf0ff);
+  margin: 2px 0 8px;
+  cursor: pointer;
+}
+.cloud-check input { width: 18px; height: 18px; accent-color: var(--accent, #3b82f6); }
