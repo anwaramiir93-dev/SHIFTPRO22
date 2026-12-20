@@ -12,6 +12,9 @@
 --             shifts      -> one row per shift type, rec_key = shift id
 --             adjustments -> one row per adjustment, rec_key = item id
 --             leave       -> one row, rec_key = 'singleton'
+--             wallet      -> one row, rec_key = 'singleton' (wallet settings)
+--             wallet_item -> one row per wallet, rec_key = wallet id
+--             wallet_tx   -> one row per transaction, rec_key = tx id
 --   rec_key   the natural key inside that collection
 --   data      the record itself, exactly as the app stores it locally
 --   deleted   soft delete, so a delete on one device reaches the others
@@ -20,7 +23,7 @@
 
 create table if not exists public.shiftpro_records (
   user_id    uuid        not null references auth.users (id) on delete cascade,
-  kind       text        not null check (kind in ('settings','attendance','schedule','shifts','adjustments','leave')),
+  kind       text        not null check (kind in ('settings','attendance','schedule','shifts','adjustments','leave','wallet','wallet_item','wallet_tx')),
   rec_key    text        not null,
   data       jsonb       not null default '{}'::jsonb,
   deleted    boolean     not null default false,

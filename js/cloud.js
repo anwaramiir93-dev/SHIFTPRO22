@@ -40,7 +40,13 @@
   const PULL_LIMIT = 500;
   const PUSH_DEBOUNCE_MS = 1500;
 
-  const KINDS = ['settings', 'attendance', 'schedule', 'shifts', 'adjustments', 'leave'];
+  /* أنواع المحفظة تُفعَّل بمفتاح walletSync في cloud-config بعد تطبيق
+     sql/wallet-sync.sql على قاعدة البيانات، لأن القيد على العمود kind
+     يرفض أي نوع غير مذكور فيه. */
+  const WALLET_SYNC = !!(CFG && CFG.walletSync);
+  const KINDS = ['settings', 'attendance', 'schedule', 'shifts', 'adjustments', 'leave']
+    .concat(WALLET_SYNC ? ['wallet', 'wallet_item', 'wallet_tx'] : []);
+  const LS_WALLET = 'shifpro_wallet_v1';
 
   const state = {
     configured: !!CFG,
@@ -211,6 +217,46 @@
     catch (e) { console.warn('[Cloud] write', name, e); return false; }
   }
 
+  /* ---------- wallet document (المحفظة الذكية) ----------
+     المحفظة تحفظ في مفاتيحها الخاصة ولا تمرّ على SPStorage، فنقرأها هنا
+     مباشرةً: صفّ واحد لإعدادات المحفظة، وصفّ لكل محفظة، وصفّ لكل حركة،
+     حتى لا تدهس أجهزةٌ بعضها. */
+  function readWalletDoc() {
+    try {
+      const raw = global.localStorage.getItem(LS_WALLET);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function writeWalletDoc(doc) {
+    try { global.localStorage.setItem(LS_WALLET, JSON.stringify(doc)); return true; }
+    catch (e) { console.warn('[Cloud] wallet write', e); return false; }
+  }
+  function walletSettingsOf(doc) {
+    return {
+      version: doc && doc.version,
+      manualSalaryOn: doc && doc.manualSalaryOn,
+      manualSalary: doc && doc.manualSalary,
+      additionalIncome: doc && doc.additionalIncome
+    };
+  }
+  function walletRows() {
+    const doc = readWalletDoc();
+    if (!doc || !Array.isArray(doc.wallets)) return [];
+    const out = [{ kind: 'wallet', rec_key: 'singleton', data: walletSettingsOf(doc) }];
+    doc.wallets.forEach((w) => {
+      if (!w || !w.id) return;
+      const meta = Object.assign({}, w);
+      delete meta.transactions;
+      out.push({ kind: 'wallet_item', rec_key: String(w.id), data: meta });
+      (w.transactions || []).forEach((tx) => {
+        if (tx && tx.id) {
+          out.push({ kind: 'wallet_tx', rec_key: String(tx.id), data: Object.assign({}, tx, { walletId: w.id }) });
+        }
+      });
+    });
+    return out;
+  }
+
   /* every record the app holds locally, as {kind, rec_key, data} */
   function localRecords() {
     const S = sp();
@@ -237,6 +283,8 @@
       if (a && a.id) out.push({ kind: 'adjustments', rec_key: String(a.id), data: a });
     });
 
+    if (WALLET_SYNC) walletRows().forEach((r) => out.push(r));
+
     return out;
   }
 
@@ -253,6 +301,27 @@
     }
     if (kind === 'shifts') return (S.getShifts() || []).find((s) => String(s.id) === String(recKey));
     if (kind === 'adjustments') return (S.getAdjustments() || []).find((a) => String(a.id) === String(recKey));
+    if (kind === 'wallet') {
+      const doc = readWalletDoc();
+      return doc ? walletSettingsOf(doc) : undefined;
+    }
+    if (kind === 'wallet_item') {
+      const doc = readWalletDoc();
+      const w = doc && (doc.wallets || []).find((x) => String(x && x.id) === String(recKey));
+      if (!w) return undefined;
+      const meta = Object.assign({}, w);
+      delete meta.transactions;
+      return meta;
+    }
+    if (kind === 'wallet_tx') {
+      const doc = readWalletDoc();
+      const wallets = (doc && doc.wallets) || [];
+      for (let i = 0; i < wallets.length; i++) {
+        const tx = (wallets[i].transactions || []).find((t) => String(t && t.id) === String(recKey));
+        if (tx) return Object.assign({}, tx, { walletId: wallets[i].id });
+      }
+      return undefined;
+    }
     return undefined;
   }
 
@@ -303,6 +372,44 @@
       if (deleted) { if (i >= 0) arr.splice(i, 1); }
       else if (data) { if (i >= 0) arr[i] = data; else arr.push(data); }
       writeKey(K.adjustments, arr);
+      return true;
+    }
+    if (kind === 'wallet' || kind === 'wallet_item' || kind === 'wallet_tx') {
+      const doc = readWalletDoc() || { version: 1, wallets: [] };
+      if (!Array.isArray(doc.wallets)) doc.wallets = [];
+      if (kind === 'wallet') {
+        if (deleted || !data) return true;
+        if ('manualSalaryOn' in data) doc.manualSalaryOn = data.manualSalaryOn;
+        if ('manualSalary' in data) doc.manualSalary = data.manualSalary;
+        if ('additionalIncome' in data) doc.additionalIncome = data.additionalIncome;
+      } else if (kind === 'wallet_item') {
+        const i = doc.wallets.findIndex((w) => String(w && w.id) === String(key));
+        if (deleted) {
+          if (i >= 0) doc.wallets.splice(i, 1);
+        } else if (data) {
+          const txs = i >= 0 && Array.isArray(doc.wallets[i].transactions) ? doc.wallets[i].transactions : [];
+          const next = Object.assign({}, data, { transactions: txs });
+          delete next.walletId;
+          if (i >= 0) doc.wallets[i] = next; else doc.wallets.push(next);
+        }
+      } else {
+        if (deleted || !data) {
+          doc.wallets.forEach((w) => {
+            if (Array.isArray(w.transactions)) w.transactions = w.transactions.filter((tx) => String(tx && tx.id) !== String(key));
+          });
+        } else {
+          const w = doc.wallets.find((x) => String(x && x.id) === String(data.walletId));
+          if (w) {
+            if (!Array.isArray(w.transactions)) w.transactions = [];
+            const tx = Object.assign({}, data);
+            delete tx.walletId;
+            const j = w.transactions.findIndex((t) => String(t && t.id) === String(key));
+            if (j >= 0) w.transactions[j] = tx; else w.transactions.push(tx);
+          }
+        }
+      }
+      if (!writeWalletDoc(doc)) return false;
+      try { if (global.SPWallet && typeof SPWallet.render === 'function') SPWallet.render(); } catch (e) {}
       return true;
     }
     return false;
@@ -675,6 +782,13 @@
     sync,
     syncNow: sync,
     pendingCount: () => Object.keys(outbox).length,
+    /* المحفظة تنادي هذا بعد كل حفظ، فتدخل تغييراتها في نفس الطابور */
+    onWalletChange: (kind, recKey, deleted) => {
+      if (!WALLET_SYNC) return;
+      if (KINDS.indexOf(kind) === -1) return;
+      enqueue(kind, recKey, deleted);
+      if (state.signedIn) schedulePush();
+    },
     localRecords
   };
 

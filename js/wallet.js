@@ -138,12 +138,71 @@
     if (cache) return cache;
     const raw = readRaw();
     cache = raw ? normalizeData(raw) : defaultData();
+    if (lastSavedFingerprints === null) {
+      try { lastSavedFingerprints = recordFingerprints(cache); } catch (e) {}
+    }
     return cache;
+  }
+
+  /* ---------- إبلاغ طبقة السحابة بما تغيّر ----------
+     المحفظة لا تمرّ على SPStorage، فلا بد أن تنادي الطابور بنفسها.
+     نقارن النسخة المحفوظة سابقًا بالحالية فنُدخل المتغيّر فقط. */
+  function cloudTouch(kind, key, deleted) {
+    try {
+      const C = global.SPCloud;
+      if (C && typeof C.onWalletChange === 'function') C.onWalletChange(kind, key, deleted);
+    } catch (e) { console.warn('[Wallet] cloud touch', e); }
+  }
+
+  function recordFingerprints(doc) {
+    const map = {};
+    if (!doc) return map;
+    map['wallet\u0000singleton'] = JSON.stringify({
+      manualSalaryOn: doc.manualSalaryOn,
+      manualSalary: doc.manualSalary,
+      additionalIncome: doc.additionalIncome
+    });
+    (doc.wallets || []).forEach((w) => {
+      if (!w || !w.id) return;
+      const meta = Object.assign({}, w);
+      delete meta.transactions;
+      map['wallet_item\u0000' + w.id] = JSON.stringify(meta);
+      (w.transactions || []).forEach((tx) => {
+        if (tx && tx.id) map['wallet_tx\u0000' + tx.id] = JSON.stringify(tx);
+      });
+    });
+    return map;
+  }
+
+  let lastSavedFingerprints = null;
+
+  function syncTouchedRecords(prev, next) {
+    if (!prev) return;
+    Object.keys(next).forEach((k) => {
+      if (prev[k] !== next[k]) {
+        const parts = k.split('\u0000');
+        cloudTouch(parts[0], parts[1]);
+      }
+    });
+    Object.keys(prev).forEach((k) => {
+      if (!(k in next)) {
+        const parts = k.split('\u0000');
+        cloudTouch(parts[0], parts[1], true);
+      }
+    });
   }
 
   function saveData() {
     if (!cache) return false;
-    return writeRaw(cache);
+    const ok = writeRaw(cache);
+    if (ok) {
+      try {
+        const next = recordFingerprints(cache);
+        syncTouchedRecords(lastSavedFingerprints, next);
+        lastSavedFingerprints = next;
+      } catch (e) { console.warn('[Wallet] sync bookkeeping', e); }
+    }
+    return ok;
   }
 
   function notify() {
