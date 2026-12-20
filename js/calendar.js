@@ -585,18 +585,12 @@
         );
       }
 
-      // ---------- Label for screen readers ----------
-      // الخلية كانت تُقرأ كأرقام فقط؛ نضيف وصفًا كاملًا: اليوم ثم الوردية ثم الساعات ثم الحالة.
+      // الحالة والساعات تُعرف بعد إنشاء الخلية، فنحدّث وصفها لقارئ الشاشة.
       try {
-        const dLabel = SPi18n
-          ? SPi18n.formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })
-          : SPUtils.fmtDate(date);
-        const shiftLabel = officialHoliday
-          ? localizedHolidayName(officialHoliday)
-          : (shift ? SPUtils.shiftDisplayName(shift) : t('calendar.day_unset'));
-        const statusLabel = status ? SPAttendance.statusLabel(status) : '';
-        const hoursLabel = hours ? SPUtils.fmtHours(hours) : '';
-        cell.setAttribute('aria-label', [dLabel, shiftLabel, hoursLabel, statusLabel].filter(Boolean).join('، '));
+        cell.setAttribute(
+          'aria-label',
+          buildAriaLabel(date, shift, officialHoliday, ramadanStart, hours, status)
+        );
       } catch (e) {}
 
       // ---------- Click ----------
@@ -708,7 +702,9 @@
     date,
     shift,
     officialHoliday,
-    ramadanStart
+    ramadanStart,
+    hours,
+    status
   ) {
     let label =
       `${date.getDate()} ${
@@ -729,6 +725,17 @@
     } else {
       label +=
         ` — ${t('calendar.day_unset')}`;
+    }
+
+    if (hours) {
+      label += ` — ${SPUtils.fmtHours(hours)}`;
+    }
+
+    if (status) {
+      const statusLabel = SPAttendance && SPAttendance.statusLabel
+        ? SPAttendance.statusLabel(status)
+        : '';
+      if (statusLabel) label += ` — ${statusLabel}`;
     }
 
     return label;
