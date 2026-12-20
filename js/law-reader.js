@@ -37,6 +37,53 @@
     return !!(L && L.books && L.preamble);
   }
 
+  /* ---------- تحميل نص القانون عند الطلب ----------
+     فصول القانون (٣٣٢ كيلوبايت في ٢٠ ملفًا) لا تُحمَّل عند فتح التطبيق،
+     بل أول مرة يفتح فيها المستخدم صفحة القانون. الملفات نفسها تبقى في
+     قائمة الـ service worker، فيعمل التحميل دون إنترنت أيضًا. */
+  var LAW_DATA_FILES = [
+    'book-1-chapter-1', 'book-1-chapter-2',
+    'book-2-chapter-1', 'book-2-chapter-2', 'book-2-chapter-3',
+    'book-3-chapter-1', 'book-3-chapter-2', 'book-3-chapter-3',
+    'book-4-articles', 'book-4-chapter-1', 'book-4-chapter-2',
+    'book-4-chapter-3', 'book-4-chapter-4', 'book-4-chapter-5',
+    'book-5-chapter-1', 'book-5-chapter-2'
+  ];
+  var lawDataLoaded = false;
+  var lawDataPromise = null;
+
+  function buildQuery() {
+    var tag = document.querySelector('script[src*="js/law-reader.js"]');
+    var src = tag ? tag.getAttribute('src') || '' : '';
+    var i = src.indexOf('?');
+    return i > -1 ? src.slice(i) : '';
+  }
+
+  function ensureLawData() {
+    if (lawDataLoaded) return Promise.resolve();
+    if (lawDataPromise) return lawDataPromise;
+    var q = buildQuery();
+    lawDataPromise = LAW_DATA_FILES.reduce(function (chain, name) {
+      return chain.then(function () {
+        return new Promise(function (resolve, reject) {
+          var el = document.createElement('script');
+          el.src = 'js/data/' + name + '.js' + q;
+          el.async = false;
+          el.onload = function () { resolve(); };
+          el.onerror = function () { reject(new Error('law data failed: ' + name)); };
+          document.head.appendChild(el);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      lawDataLoaded = true;
+      return true;
+    }).catch(function (err) {
+      lawDataPromise = null;
+      throw err;
+    });
+    return lawDataPromise;
+  }
+
   function getStats() {
     const L = getLaw();
     if (!L) return { ready: false };
@@ -847,8 +894,8 @@
      17) Boot / activate / deactivate
      ============================================================ */
   var bootedOnce = false;
-  function bootOnce() {
-    if (bootedOnce) return;
+  function bootOnce(force) {
+    if (bootedOnce && !force) return;
     if (!isReady()) {
       console.error('[SPLaw] window.__LAW__ not found — ensure js/data/*.js load before js/law-reader.js');
       return;
@@ -858,12 +905,12 @@
     bootedOnce = true;
   }
 
-  function activate() {
+  function activateNow() {
     if (!isReady()) {
       console.error('[SPLaw] activate() called but window.__LAW__ is missing');
       return;
     }
-    bootOnce();
+    bootOnce(true);
     cacheEls();
     bindListeners();
     document.body.dataset.lawActive = '1';
@@ -890,6 +937,17 @@
       }
     } catch (e) {}
     if (!restored) goTo(0, true, true);
+  }
+
+  function activate() {
+    if (lawDataLoaded) { activateNow(); return; }
+    if (global.SPUtils && SPUtils.toast) SPUtils.toast(tt('law.loading', 'جارٍ تحميل نص القانون…'), 'info');
+    ensureLawData().then(function () {
+      activateNow();
+    }).catch(function (err) {
+      console.error('[SPLaw] law data load failed', err);
+      if (global.SPUtils && SPUtils.toast) SPUtils.toast(tt('law.load_failed', 'تعذّر تحميل نص القانون، تأكد من الاتصال ثم حاول مرة أخرى'), 'error');
+    });
   }
 
   function deactivate() {

@@ -940,6 +940,8 @@
     'law.close_index': 'إغلاق الفهرس',
     'law.index_title': 'فهرس القانون',
     'law.index_aria': 'فهرس قانون العمل المصري',
+    'law.loading': 'جارٍ تحميل نص القانون…',
+    'law.load_failed': 'تعذّر تحميل نص القانون، تأكد من الاتصال ثم حاول مرة أخرى',
     'law.search_in_law': 'بحث في القانون',
     'law.search_placeholder': 'ابحث في نص القانون أو اكتب رقم مادة…',
     'law.search_results': 'نتائج البحث في القانون',

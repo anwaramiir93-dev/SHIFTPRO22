@@ -938,6 +938,8 @@
     'law.close_index': 'Close index',
     'law.index_title': 'Law index',
     'law.index_aria': 'Egyptian Labor Law index',
+    'law.loading': 'Loading the law text…',
+    'law.load_failed': 'Could not load the law text. Check your connection and try again.',
     'law.search_in_law': 'Search the law',
     'law.search_placeholder': 'Search the law text or type an article number…',
     'law.search_results': 'Search results',
